@@ -3,33 +3,37 @@ name = "axum-diesel-real-world"
 version = "0.1.0"
 edition = "2021"
 
+# ── Rust 编译器原生 Lint 配置 ──────────────────────────────────────────────────
 [lints.rust]
-unsafe_code = "forbid"
-unused_must_use = "deny"
+unsafe_code = "forbid"       # 禁止在任何地方使用 unsafe 代码块
+unused_must_use = "deny"     # 必须处理所有带 #[must_use] 标记的返回值（如 Result）
 
+# ── Clippy 静态分析 Lint 配置 ──────────────────────────────────────────────────
 [lints.clippy]
-pedantic = { level = "warn", priority = -1 }
-nursery = { level = "warn", priority = -1 }
-module_name_repetitions = "allow"
-missing_errors_doc = "allow"
-missing_panics_doc = "allow"
-perf = { level = "warn", priority = -1 }
-style = { level = "warn", priority = -1 }
-correctness = { level = "deny", priority = -1 }
-suspicious = { level = "deny", priority = -1 }
-complexity = { level = "warn", priority = -1 }
+pedantic    = { level = "warn",  priority = -1 } # 启用严格的代码风格建议（最低优先级，可被覆盖）
+nursery     = { level = "warn",  priority = -1 } # 启用实验性/孵化中的 Lint 检查
+perf        = { level = "warn",  priority = -1 } # 启用性能相关的改进建议
+style       = { level = "warn",  priority = -1 } # 启用代码风格一致性检查
+correctness = { level = "deny",  priority = -1 } # 将潜在逻辑错误提升为编译错误（强制修复）
+suspicious  = { level = "deny",  priority = -1 } # 将可疑代码模式提升为编译错误（强制修复）
+complexity  = { level = "warn",  priority = -1 } # 检测过于复杂的代码，建议简化
+
+# 以下为针对本项目关闭的具体 Lint 规则
+module_name_repetitions = "allow" # 允许模块名与类型名重复（如 errors::AppError）
+missing_errors_doc      = "allow" # 允许 pub fn 的 doc 注释中省略 # Errors 小节
+missing_panics_doc      = "allow" # 允许 pub fn 的 doc 注释中省略 # Panics 小节
 
 [dependencies]
-axum = { version = "0.8.8", features = ["macros", "tokio"] }
-axum-macros = "0.5"
-chrono = { version = "0.4.43", features = ["serde"] }
-diesel = { version = "2.3.6", features = ["postgres", "uuid", "serde_json"] }
-diesel_migrations = "2.3.1"
-deadpool-diesel = { version = "0.6.1", features = ["postgres"] }
-dotenvy = "0.15.7"
-serde = { version = "1.0.228", features = ["derive"] }
-serde_json = "1.0.149"
-tokio = { version = "1.49.0", features = ["sync", "macros", "rt-multi-thread"] }
-tracing = "0.1.44"
-tracing-subscriber = { version = "0.3.22", features = ["env-filter"] }
-uuid = { version = "1.19", features = ["fast-rng", "v4", "serde"] }
+axum = { version = "0.8.9", features = ["macros", "tokio"] }   # Web 框架：基于 Tokio 的异步 HTTP 路由与处理
+axum-macros = "0.5"                                             # Axum 过程宏：调试 handler 签名，如 #[debug_handler]
+chrono = { version = "0.4.44", features = ["serde"] }          # 日期与时间处理，支持序列化/反序列化
+diesel = { version = "2.3.9", features = ["postgres", "uuid", "serde_json"] } # ORM：类型安全的 SQL 查询构建与数据库操作
+diesel_migrations = "2.3.2"                                     # Diesel 数据库迁移管理，支持嵌入式迁移
+deadpool-diesel = { version = "0.6.1", features = ["postgres"] } # Diesel 异步连接池，基于 deadpool 实现
+dotenvy = "0.15.7"                                              # 从 .env 文件加载环境变量
+serde = { version = "1.0.228", features = ["derive"] }         # 序列化/反序列化框架，提供 Serialize/Deserialize derive 宏
+serde_json = "1.0.149"                                          # JSON 序列化与反序列化实现
+tokio = { version = "1.52.3", features = ["sync", "macros", "rt-multi-thread"] } # 异步运行时：提供多线程任务调度与异步 I/O
+tracing = "0.1.44"                                              # 结构化日志与诊断追踪门面（Facade）
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] } # tracing 的订阅实现，支持按日志级别过滤输出
+uuid = { version = "1.23", features = ["fast-rng", "v4", "serde"] }    # UUID 生成与解析，支持 v4 随机 UUID 及序列化

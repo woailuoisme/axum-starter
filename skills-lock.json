@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "axum-rust-template": {
+      "source": "eng0ai/eng0-template-skills",
+      "sourceType": "github",
+      "skillPath": "axum-rust-template/SKILL.md",
+      "computedHash": "3b2d3c38ac83b7c640b5700e8da442b9b5594c5fa01642b91637ec838b4e480c"
+    }
+  }
+}
