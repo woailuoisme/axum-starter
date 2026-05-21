@@ -5,11 +5,11 @@ use diesel::{
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::domain::models::post::PostModel;
-use crate::infra::db::schema::posts;
-use crate::infra::db::CustomUuid;
-use crate::infra::errors::InfraError;
-use crate::state::DbPool;
+use super::model::PostModel;
+use crate::core::db::schema::posts;
+use crate::core::db::CustomUuid;
+use crate::core::errors::InfraError;
+use crate::core::state::DbPool;
 
 #[derive(Serialize, Queryable, Selectable)]
 #[diesel(table_name = posts)]

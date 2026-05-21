@@ -1,5 +1,5 @@
 [package]
-name = "axum-diesel-real-world"
+name = "axum-diesel-starter"
 version = "0.1.0"
 edition = "2021"
 
@@ -87,7 +87,7 @@ rust_xlsxwriter = "0.95.0"                                                # Exce
 rust-s3 = { version = "0.37.2", default-features = false, features = ["tokio-rustls-tls"] } # S3 兼容对象存储客户端 (支持 Garage, Cloudflare R2 等)
 
 # ===== 后台任务 & 队列 =====
-apalis          = "0.7.4"                                                           # 后台任务核心框架
-apalis-cron     = "0.7.4"                                                           # 定时任务 (Cron) 触发支持
-apalis-redis    = "0.7.4"                                                           # Redis 任务队列后端，提供持久化与极速处理支持
+apalis          = "1.0.0-rc.8"   # 后台任务核心框架
+apalis-cron     = "1.0.0-rc.8"   # 定时任务 (Cron) 触发支持
+apalis-redis    = "1.0.0-rc.8"   # Redis 任务队列后端，提供持久化与极速处理支持
 apalis-board    = { version = "1.0.0-rc.8", features = ["axum"] }                   # 后台任务可视化控制台/API 支持

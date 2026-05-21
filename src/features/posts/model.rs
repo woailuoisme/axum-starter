@@ -4,7 +4,7 @@ use axum::Json;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::infra::errors::InfraError;
+use crate::core::errors::InfraError;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PostModel {

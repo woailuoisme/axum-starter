@@ -1,7 +1,10 @@
 /target
 .idea
 .env
+.env.production
 
 .agents
 .specify
 specs
+
+db.sqlite

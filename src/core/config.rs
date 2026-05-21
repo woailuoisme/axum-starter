@@ -21,14 +21,17 @@ pub struct Config {
 }
 
 impl Config {
+    #[must_use]
     pub fn db_url(&self) -> &str {
         &self.db.url
     }
 
+    #[must_use]
     pub fn server_host(&self) -> &str {
         &self.server.host
     }
 
+    #[must_use]
     pub const fn server_port(&self) -> u16 {
         self.server.port
     }

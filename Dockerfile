@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1
 
 ARG RUST_VERSION=1.95
-ARG APP_NAME=axum-diesel-real-world
+ARG APP_NAME=axum-diesel-starter
 FROM rust:${RUST_VERSION}-slim-trixie AS build
+ARG APP_NAME
 WORKDIR /app
 
 RUN apt update && apt install -y libpq-dev libsqlite3-dev pkg-config libssl-dev
@@ -24,7 +25,10 @@ FROM debian:trixie-slim AS final
 
 ARG UID=10001
 RUN apt update && apt install -y libpq-dev libsqlite3-dev && \
-    useradd --shell /sbin/nologin --no-create-home --uid "${UID}" appuser
+    useradd --shell /sbin/nologin --no-create-home --uid "${UID}" appuser && \
+    mkdir /app && chown appuser:appuser /app
+
+WORKDIR /app
 
 USER appuser
 

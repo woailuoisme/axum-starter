@@ -1,7 +1,7 @@
 use axum::extract::rejection::PathRejection;
 use axum_macros::FromRequestParts;
 
-use crate::errors::AppError;
+use crate::core::errors::AppError;
 
 #[derive(FromRequestParts, Debug)]
 #[from_request(via(axum::extract::Path), rejection(AppError))]

@@ -1,11 +1,11 @@
 use axum::extract::State;
 use axum::Json;
 
-use crate::domain::models::post::PostError;
-use crate::handlers::posts::{CreatePostRequest, PostResponse};
-use crate::infra::repositories::post_repository;
-use crate::utils::JsonExtractor;
-use crate::AppState;
+use super::{CreatePostRequest, PostResponse};
+use crate::core::extractors::JsonExtractor;
+use crate::core::state::AppState;
+use crate::features::posts::model::PostError;
+use crate::features::posts::repository as post_repository;
 
 pub async fn create_post(
     State(state): State<AppState>,

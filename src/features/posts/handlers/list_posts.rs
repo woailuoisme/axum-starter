@@ -1,10 +1,10 @@
 use axum::extract::{Query, State};
 use axum::Json;
 
-use crate::domain::models::post::{PostError, PostModel};
-use crate::handlers::posts::{ListPostsResponse, PostResponse};
-use crate::infra::repositories::post_repository::{get_all, PostsFilter};
-use crate::AppState;
+use super::{ListPostsResponse, PostResponse};
+use crate::core::state::AppState;
+use crate::features::posts::model::{PostError, PostModel};
+use crate::features::posts::repository::{get_all, PostsFilter};
 
 pub async fn list_posts(
     State(state): State<AppState>,

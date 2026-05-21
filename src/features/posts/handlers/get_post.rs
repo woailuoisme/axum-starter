@@ -2,12 +2,12 @@ use axum::extract::State;
 use axum::Json;
 use uuid::Uuid;
 
-use crate::domain::models::post::{PostError, PostModel};
-use crate::handlers::posts::PostResponse;
-use crate::infra::errors::InfraError;
-use crate::infra::repositories::post_repository;
-use crate::utils::PathExtractor;
-use crate::AppState;
+use super::PostResponse;
+use crate::core::errors::InfraError;
+use crate::core::extractors::PathExtractor;
+use crate::core::state::AppState;
+use crate::features::posts::model::{PostError, PostModel};
+use crate::features::posts::repository as post_repository;
 
 pub async fn get_post(
     State(state): State<AppState>,
