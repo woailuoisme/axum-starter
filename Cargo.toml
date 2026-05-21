@@ -37,7 +37,7 @@ tokio = { version = "1.52.3", features = ["sync", "macros", "rt-multi-thread"] }
 # ===== 数据库 & ORM =====
 diesel            = { version = "2.3.9", features = ["postgres", "sqlite", "uuid", "serde_json"] } # 类型安全的 SQL 查询构建
 diesel_migrations = "2.3.2"                                             # 嵌入式数据库迁移管理
-deadpool-diesel   = { version = "0.6.1", features = ["postgres"] }     # 基于 deadpool 的异步连接池
+deadpool-diesel   = { version = "0.6.1", features = ["postgres", "sqlite"] }     # 基于 deadpool 的异步连接池
 
 # ===== 序列化 =====
 serde      = { version = "1.0.228", features = ["derive"] }            # Serialize / Deserialize derive 宏

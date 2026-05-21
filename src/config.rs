@@ -47,7 +47,7 @@ async fn init_config() -> Config {
     };
 
     let database_config = DatabaseConfig {
-        url: env::var("DATABASE_URL").expect("DATABASE_URL must be set"),
+        url: env::var("DATABASE_URL").unwrap_or_else(|_| String::from("sqlite://db.sqlite")),
     };
 
     Config {

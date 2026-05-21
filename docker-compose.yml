@@ -1,0 +1,23 @@
+version: "3.8"
+
+services:
+  server:
+    build:
+      context: .
+      target: final
+      args:
+        RUST_VERSION: "1.95"
+        APP_NAME: axum-diesel-real-world
+    environment:
+      - PORT=3000
+      - DATABASE_URL=postgres://postgres:postgres@host.docker.internal:5432/project_f
+      - HOST=0.0.0.0
+      - RUST_LOG=info
+    ports:
+      - "3000:3000"
+    networks:
+      - backend
+
+networks:
+  backend:
+    external: true

@@ -1,4 +1,3 @@
-use deadpool_diesel::postgres::{Manager, Pool};
 use deadpool_diesel::Runtime;
 use diesel_migrations::MigrationHarness;
 use diesel_migrations::{embed_migrations, EmbeddedMigrations};
@@ -19,10 +18,10 @@ mod utils;
 use crate::config::config;
 use crate::errors::{internal_error, AppError};
 use crate::routes::app_router;
-use crate::state::AppState;
+use crate::state::{AppState, DbPool};
 
 // Embed database migrations
-pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!("migrations/");
+pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!("databases/migrations");
 
 // Main asynchronous function to start the application
 #[tokio::main]
@@ -32,13 +31,31 @@ async fn main() {
 
     // Load application configuration
     let app_config = config().await;
+    let db_url = app_config.db_url();
 
-    // Create a connection manager for the database pool
-    let manager = Manager::new(app_config.db_url().to_string(), Runtime::Tokio1);
-    // Build the connection pool
-    let pool = Pool::builder(manager)
-        .build()
-        .expect("Failed to create connection pool");
+    // Determine the database type from URL and build the appropriate pool
+    let pool = if db_url.starts_with("postgres://") || db_url.starts_with("postgresql://") {
+        tracing::info!("Connecting to PostgreSQL...");
+        let manager = deadpool_diesel::postgres::Manager::new(db_url.to_string(), Runtime::Tokio1);
+        let pool = deadpool_diesel::postgres::Pool::builder(manager)
+            .build()
+            .expect("Failed to create PostgreSQL connection pool");
+        DbPool::Postgres(pool)
+    } else {
+        tracing::info!("Connecting to SQLite...");
+        // Strip the sqlite:// prefix if it is present
+        let clean_path = if let Some(path) = db_url.strip_prefix("sqlite://") {
+            path
+        } else {
+            db_url
+        };
+        let manager =
+            deadpool_diesel::sqlite::Manager::new(clean_path.to_string(), Runtime::Tokio1);
+        let pool = deadpool_diesel::sqlite::Pool::builder(manager)
+            .build()
+            .expect("Failed to create SQLite connection pool");
+        DbPool::Sqlite(pool)
+    };
 
     // Run database migrations
     if let Err(err) = run_migrations(&pool).await {
@@ -87,13 +104,26 @@ fn init_tracing() {
 }
 
 // Asynchronous function to run database migrations
-async fn run_migrations(pool: &Pool) -> Result<(), AppError> {
-    // Get a database connection from the pool
-    let conn = pool.get().await.map_err(internal_error)?;
-    // Run pending migrations on the connection
-    conn.interact(|conn_inner| conn_inner.run_pending_migrations(MIGRATIONS).map(|_| ()))
-        .await
-        .map_err(internal_error)? // Handle potential errors from the interact block
-        .map_err(internal_error)?; // Handle potential errors from run_pending_migrations
+async fn run_migrations(pool: &DbPool) -> Result<(), AppError> {
+    match pool {
+        DbPool::Postgres(p) => {
+            // Get a database connection from the pool
+            let conn = p.get().await.map_err(internal_error)?;
+            // Run pending migrations on the connection
+            conn.interact(|conn_inner| conn_inner.run_pending_migrations(MIGRATIONS).map(|_| ()))
+                .await
+                .map_err(internal_error)? // Handle potential errors from the interact block
+                .map_err(internal_error)?; // Handle potential errors from run_pending_migrations
+        },
+        DbPool::Sqlite(p) => {
+            // Get a database connection from the pool
+            let conn = p.get().await.map_err(internal_error)?;
+            // Run pending migrations on the connection
+            conn.interact(|conn_inner| conn_inner.run_pending_migrations(MIGRATIONS).map(|_| ()))
+                .await
+                .map_err(internal_error)? // Handle potential errors from the interact block
+                .map_err(internal_error)?; // Handle potential errors from run_pending_migrations
+        },
+    }
     Ok(())
 }

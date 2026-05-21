@@ -1,6 +1,10 @@
-use deadpool_diesel::postgres::Pool; // Ou le Pool approprié
+#[derive(Clone)]
+pub enum DbPool {
+    Postgres(deadpool_diesel::postgres::Pool),
+    Sqlite(deadpool_diesel::sqlite::Pool),
+}
 
 #[derive(Clone)]
 pub struct AppState {
-    pub pool: Pool,
+    pub pool: DbPool,
 }
