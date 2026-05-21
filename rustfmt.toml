@@ -1,56 +1,54 @@
-# Rustfmt configuration for consistent code formatting (Stable channel only)
-# Edition must match Cargo.toml
+# Rust 代码格式化配置 (仅限 Stable 通道)
+# Edition 版本，须与 Cargo.toml 一致
 edition = "2021"
 
-# Maximum line width
+# 单行最大字符限制（Rust 社区推荐 100）
 max_width = 100
 
-# Use hard tabs instead of spaces
+# 缩进设置：不使用 Tab，使用 4 个空格
 hard_tabs = false
 tab_spaces = 4
 
-# Use field initialization shorthand if possible
+# 尽可能使用结构体字段初始化简写（如 Struct { name } 代替 Struct { name: name }）
 use_field_init_shorthand = true
 
-# Force explicit discriminant values on enum variants
+# 强制在 extern 块中显式指定 ABI（如 extern "C"）
 force_explicit_abi = true
 
-# Remove nested parens
+# 移除嵌套的冗余括号
 remove_nested_parens = true
 
-# Reorder imports
+# 自动对 import (use) 语句排序
 reorder_imports = true
 
-# Reorder modules
+# 自动对 module 声明排序
 reorder_modules = true
 
-# Use try shorthand
+# 尽可能使用 ? 简写代替 try! 宏
 use_try_shorthand = true
 
-# Match block trailing comma
+# match 分支块的大括号后添加尾随逗号
 match_block_trailing_comma = true
 
-# Newline style
+# 换行符格式统一为 Unix (LF)
 newline_style = "Unix"
 
-# Merge derives
+# 合并多个 #[derive] 属性（如合并为 #[derive(Debug, Clone)]）
 merge_derives = true
 
-# Use small heuristics
+# 单行压缩启发式策略（控制结构体、函数等是否尽量缩成一行，Default 为默认行为）
 use_small_heuristics = "Default"
 
-# UNSTABLE FEATURES (uncomment if using nightly)
-# Requires: rustup override set nightly
-# wrap_comments = true
-# format_code_in_doc_comments = true
-# normalize_comments = true
-# format_macro_matchers = true
-# format_macro_bodies = true
-# fn_single_line = false
-# where_single_line = false
-# imports_granularity = "Crate"
-# group_imports = "StdExternalCrate"
-# control_brace_style = "AlwaysSameLine"
-# trailing_semicolon = true
-# trailing_comma = "Vertical"
-
+# ── 以下为 Nightly 工具链下的非稳定特性（若使用 Stable，请保持注释状态） ──
+# wrap_comments = true                  # 自动折行注释
+# format_code_in_doc_comments = true    # 格式化文档注释中的示例代码
+# normalize_comments = true             # 规范化注释格式
+# format_macro_matchers = true          # 格式化宏匹配器
+# format_macro_bodies = true            # 格式化宏体
+# fn_single_line = false                # 禁用单行函数定义
+# where_single_line = false             # 禁用单行 where 子句
+# imports_granularity = "Crate"         # 导入粒度：按 Crate 合并
+# group_imports = "StdExternalCrate"    # 导入分组：标准库、第三方库、项目内部包
+# control_brace_style = "AlwaysSameLine"# 控制语句大括号风格（始终同行）
+# trailing_semicolon = true             # 补全尾随分号
+# trailing_comma = "Vertical"           # 垂直布局时补全尾随逗号
