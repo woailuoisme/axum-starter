@@ -2,17 +2,30 @@ use axum::extract::State;
 use axum::Json;
 use uuid::Uuid;
 
-use super::PostResponse;
 use crate::core::errors::InfraError;
 use crate::core::extractors::PathExtractor;
+use crate::core::resource::JsonResource;
 use crate::core::state::AppState;
-use crate::features::posts::model::{PostError, PostModel};
+use crate::features::posts::model::PostError;
 use crate::features::posts::repository as post_repository;
+use crate::features::posts::resources::PostResource;
 
+#[utoipa::path(
+    get,
+    path = "/api/v1/posts/{id}",
+    params(
+        ("id" = Uuid, Path, description = "Post UUID"),
+    ),
+    responses(
+        (status = 200, description = "Post found", body = PostResource),
+        (status = 404, description = "Post not found"),
+    ),
+    tag = "posts"
+)]
 pub async fn get_post(
     State(state): State<AppState>,
     PathExtractor(post_id): PathExtractor<Uuid>,
-) -> Result<Json<PostResponse>, PostError> {
+) -> Result<Json<PostResource>, PostError> {
     let post =
         post_repository::get(&state.pool, post_id)
             .await
@@ -21,14 +34,5 @@ pub async fn get_post(
                 InfraError::NotFound => PostError::NotFound(post_id),
             })?;
 
-    Ok(Json(adapt_post_to_post_response(post)))
-}
-
-fn adapt_post_to_post_response(post: PostModel) -> PostResponse {
-    PostResponse {
-        id: post.id,
-        title: post.title,
-        body: post.body,
-        published: post.published,
-    }
+    Ok(Json(PostResource::make(post)))
 }

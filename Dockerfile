@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 ARG RUST_VERSION=1.95
-ARG APP_NAME=axum-diesel-starter
+ARG APP_NAME=laxum
 FROM rust:${RUST_VERSION}-slim-trixie AS build
 ARG APP_NAME
 WORKDIR /app

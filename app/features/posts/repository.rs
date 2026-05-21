@@ -39,8 +39,8 @@ pub struct InsertPostDb {
 
 #[derive(Deserialize)]
 pub struct PostsFilter {
-    published: Option<bool>,
-    title_contains: Option<String>,
+    pub published: Option<bool>,
+    pub title_contains: Option<String>,
 }
 
 pub async fn insert(pool: &DbPool, new_post: NewPostDb) -> Result<PostModel, InfraError> {

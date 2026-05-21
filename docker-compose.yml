@@ -5,7 +5,7 @@ services:
       target: final
       args:
         RUST_VERSION: "1.95"
-        APP_NAME: axum-diesel-starter
+        APP_NAME: laxum
     environment:
       - PORT=3000
       # SQLite (Default)

@@ -8,6 +8,7 @@ use crate::core::state::AppState;
 pub mod handlers;
 pub mod model;
 pub mod repository;
+pub mod resources;
 
 pub fn router() -> Router<AppState> {
     Router::new()

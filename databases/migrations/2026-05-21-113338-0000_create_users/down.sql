@@ -1,0 +1,2 @@
+DROP TABLE otps;
+DROP TABLE users;

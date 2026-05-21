@@ -1,11 +1,25 @@
 use axum::extract::{Query, State};
 use axum::Json;
 
-use super::{ListPostsResponse, PostResponse};
+use super::ListPostsResponse;
+use crate::core::resource::JsonResource;
 use crate::core::state::AppState;
-use crate::features::posts::model::{PostError, PostModel};
+use crate::features::posts::model::PostError;
 use crate::features::posts::repository::{get_all, PostsFilter};
+use crate::features::posts::resources::PostResource;
 
+#[utoipa::path(
+    get,
+    path = "/api/v1/posts",
+    params(
+        ("published"      = Option<bool>,   Query, description = "Filter by published status"),
+        ("title_contains" = Option<String>, Query, description = "Filter posts whose title contains this string"),
+    ),
+    responses(
+        (status = 200, description = "List of posts", body = ListPostsResponse),
+    ),
+    tag = "posts"
+)]
 pub async fn list_posts(
     State(state): State<AppState>,
     Query(params): Query<PostsFilter>,
@@ -14,23 +28,9 @@ pub async fn list_posts(
         .await
         .map_err(|_| PostError::InternalServerError)?;
 
-    Ok(Json(adapt_posts_to_list_posts_response(posts)))
-}
+    let posts_resource = PostResource::collection(posts);
 
-fn adapt_post_to_post_response(post: PostModel) -> PostResponse {
-    PostResponse {
-        id: post.id,
-        title: post.title,
-        body: post.body,
-        published: post.published,
-    }
-}
-
-fn adapt_posts_to_list_posts_response(posts: Vec<PostModel>) -> ListPostsResponse {
-    let posts_response: Vec<PostResponse> =
-        posts.into_iter().map(adapt_post_to_post_response).collect();
-
-    ListPostsResponse {
-        posts: posts_response,
-    }
+    Ok(Json(ListPostsResponse {
+        posts: posts_resource,
+    }))
 }

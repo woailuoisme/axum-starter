@@ -49,6 +49,10 @@ fmt-check: ## Check code formatting without applying changes
 lint: ## Lint the codebase using Clippy
 	$(CARGO) clippy --all-targets --all-features -- -D warnings
 
+.PHONY: lint-fix
+lint-fix: ## Lint and automatically fix Clippy warnings/errors where possible
+	$(CARGO) clippy --fix --allow-dirty --allow-staged --all-targets --all-features -- -D warnings
+
 .PHONY: outdated
 outdated: ## Check for outdated dependencies in Cargo.toml (direct only)
 	$(CARGO) outdated -d 1

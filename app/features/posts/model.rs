@@ -37,12 +37,13 @@ impl IntoResponse for PostError {
                 String::from("Internal server error"),
             ),
         };
-        (
-            status,
-            Json(
-                json!({"resource":"PostModel", "message": err_msg, "happened_at" : chrono::Utc::now() }),
-            ),
-        )
-            .into_response()
+        let body = json!({
+            "success": false,
+            "code": status.as_u16(),
+            "message": err_msg,
+            "resource": "PostModel",
+            "happened_at": chrono::Utc::now()
+        });
+        (status, Json(body)).into_response()
     }
 }

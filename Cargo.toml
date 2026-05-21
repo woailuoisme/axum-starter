@@ -1,5 +1,5 @@
 [package]
-name = "axum-diesel-starter"
+name = "laxum"
 version = "0.1.0"
 edition = "2021"
 
@@ -25,6 +25,10 @@ missing_panics_doc      = "allow" # 允许 pub fn 的 doc 注释中省略 # Pani
 wildcard_imports        = "allow" # 允许使用通配符导入（如 diesel schema 中常见）
 use_self                = "allow" # 允许不强制要求使用 Self 替代结构体名
 option_if_let_else      = "allow" # 允许使用 if let/else 代替 Option::map_or
+too_many_lines          = "allow" # 允许函数包含较多行数（如集成测试或 CLI 中）
+similar_names           = "allow" # 允许相似的变量名
+format_collect          = "allow" # 允许对 String/format 使用 collect
+needless_pass_by_value  = "allow" # 允许无意义的传值（如 tower-http callback 签名要求）
 
 
 [dependencies]
@@ -32,14 +36,14 @@ option_if_let_else      = "allow" # 允许使用 if let/else 代替 Option::map_
 axum        = { version = "0.8.9", features = ["macros", "http2", "multipart"] }         # 异步 HTTP 路由与请求处理
 axum-extra  = { version = "0.12.6", features = ["typed-header", "cookie"] }                       # Axum 提取器扩展：包含 TypedHeader 和 Cookie 支持
 axum-macros = "0.5"                                                     # #[debug_handler] 等调试宏，辅助 handler 签名检查
-tower-http  = { version = "0.6", features = ["trace", "cors", "compression-full", "request-id"] } # HTTP 中间件：CORS / 链路追踪 / 响应压缩 / 请求 ID
+tower-http  = { version = "0.6", features = ["trace", "cors", "compression-full", "request-id", "catch-panic", "propagate-header"] } # HTTP 中间件：CORS / 链路追踪 / 响应压缩 / 请求 ID
 reqwest     = { version = "0.13", features = ["json", "rustls"], default-features = false }    # HTTP 客户端，rustls 避免依赖 OpenSSL
 
 # ===== 异步运行时 =====
 tokio = { version = "1.52.3", features = ["sync", "macros", "rt-multi-thread"] } # 多线程异步运行时
 
 # ===== 数据库 & ORM =====
-diesel            = { version = "2.3.9", features = ["postgres", "sqlite", "uuid", "serde_json"] } # 类型安全的 SQL 查询构建
+diesel            = { version = "2.3.9", features = ["postgres", "sqlite", "uuid", "serde_json", "chrono"] } # 类型安全的 SQL 查询构建
 diesel_migrations = "2.3.2"                                             # 嵌入式数据库迁移管理
 deadpool-diesel   = { version = "0.6.1", features = ["postgres", "sqlite"] }     # 基于 deadpool 的异步连接池
 
@@ -50,7 +54,7 @@ uuid       = { version = "1.23", features = ["fast-rng", "v4", "serde"] } # v4 �
 chrono     = { version = "0.4.44", features = ["serde"] }              # 日期时间类型，支持序列化
 
 # ===== 认证 & 安全 =====
-jsonwebtoken = "10.4"                                                    # JWT 签发与验证（HS256 / RS256）
+jsonwebtoken = { version = "10.4", features = ["rust_crypto"] }        # JWT 签发与验证（HS256 / RS256）
 argon2       = { version = "0.5.3", features = ["std"] }                # 密码哈希算法，用于安全存储用户密码
 secrecy      = { version = "0.10.3", features = ["serde"] }              # 敏感数据包装（防止日志泄露，如密码、JWT 密钥）
 
@@ -77,7 +81,9 @@ rand = "0.10"                                                            # 随�
 
 # ===== OpenAPI / Swagger 文档 =====
 utoipa            = { version = "5.5", features = ["axum_extras", "uuid", "chrono"] } # 自动提取 OpenAPI 规范
-utoipa-scalar = { version = "0.3.0", features = ["axum"] }                            # 将 Scalar UI 挂载为 Axum 路由
+utoipa-redoc      = { version = "6",   features = ["axum"] }                          # ReDoc UI 服务端点
+utoipa-scalar     = { version = "0.3", features = ["axum"] }                          # Scalar UI 服务端点
+
 
 # ===== Excel 导入导出 =====
 calamine        = "0.35.0"                                                # Excel 读取器 (导入)
@@ -92,9 +98,11 @@ apalis-cron     = "1.0.0-rc.8"   # 定时任务 (Cron) 触发支持
 apalis-redis    = "1.0.0-rc.8"   # Redis 任务队列后端，提供持久化与极速处理支持
 apalis-board    = { version = "1.0.0-rc.8", features = ["axum"] }                   # 后台任务可视化控制台/API 支持
 
+clap = { version = "4.6.1", features = ["derive"] }
+
 [lib]
 path = "app/lib.rs"
 
 [[bin]]
-name = "axum-diesel-starter"
+name = "laxum"
 path = "app/main.rs"

@@ -1,9 +1,7 @@
 mod common;
 
-use axum_diesel_starter::features::posts::handlers::{
-    CreatePostRequest, ListPostsResponse, PostResponse,
-};
 use common::TestApp;
+use laxum::features::posts::handlers::{CreatePostRequest, ListPostsResponse, PostResponse};
 
 #[tokio::test]
 async fn test_create_post_success() {
@@ -16,7 +14,7 @@ async fn test_create_post_success() {
 
     let response = app
         .client
-        .post(format!("{}/v1/posts", app.base_url))
+        .post(format!("{}/api/v1/posts", app.base_url))
         .json(&payload)
         .send()
         .await
@@ -40,7 +38,7 @@ async fn test_create_post_bad_request() {
     // Send invalid JSON body (missing title or body)
     let response = app
         .client
-        .post(format!("{}/v1/posts", app.base_url))
+        .post(format!("{}/api/v1/posts", app.base_url))
         .header("Content-Type", "application/json")
         .body(r#"{"title": "Only Title, No Body"}"#)
         .send()
@@ -71,7 +69,7 @@ async fn test_get_post_success() {
 
     let create_response = app
         .client
-        .post(format!("{}/v1/posts", app.base_url))
+        .post(format!("{}/api/v1/posts", app.base_url))
         .json(&payload)
         .send()
         .await
@@ -82,7 +80,7 @@ async fn test_get_post_success() {
     // Now retrieve it
     let get_response = app
         .client
-        .get(format!("{}/v1/posts/{}", app.base_url, created.id))
+        .get(format!("{}/api/v1/posts/{}", app.base_url, created.id))
         .send()
         .await
         .expect("Failed to send request");
@@ -103,7 +101,7 @@ async fn test_get_post_not_found() {
 
     let response = app
         .client
-        .get(format!("{}/v1/posts/{}", app.base_url, non_existent_id))
+        .get(format!("{}/api/v1/posts/{}", app.base_url, non_existent_id))
         .send()
         .await
         .expect("Failed to send request");
@@ -132,13 +130,13 @@ async fn test_list_posts_unfiltered() {
     };
 
     app.client
-        .post(format!("{}/v1/posts", app.base_url))
+        .post(format!("{}/api/v1/posts", app.base_url))
         .json(&post1)
         .send()
         .await
         .unwrap();
     app.client
-        .post(format!("{}/v1/posts", app.base_url))
+        .post(format!("{}/api/v1/posts", app.base_url))
         .json(&post2)
         .send()
         .await
@@ -147,7 +145,7 @@ async fn test_list_posts_unfiltered() {
     // List them
     let response = app
         .client
-        .get(format!("{}/v1/posts", app.base_url))
+        .get(format!("{}/api/v1/posts", app.base_url))
         .send()
         .await
         .expect("Failed to send request");
@@ -173,7 +171,7 @@ async fn test_list_posts_filter_published() {
         body: "Unpublished Body".to_string(),
     };
     app.client
-        .post(format!("{}/v1/posts", app.base_url))
+        .post(format!("{}/api/v1/posts", app.base_url))
         .json(&post)
         .send()
         .await
@@ -182,7 +180,7 @@ async fn test_list_posts_filter_published() {
     // Query for published=true (should be empty because by default posts are created with published = false)
     let response_published = app
         .client
-        .get(format!("{}/v1/posts", app.base_url))
+        .get(format!("{}/api/v1/posts", app.base_url))
         .query(&[("published", "true")])
         .send()
         .await
@@ -194,7 +192,7 @@ async fn test_list_posts_filter_published() {
     // Query for published=false (should contain the post)
     let response_unpublished = app
         .client
-        .get(format!("{}/v1/posts", app.base_url))
+        .get(format!("{}/api/v1/posts", app.base_url))
         .query(&[("published", "false")])
         .send()
         .await
@@ -220,13 +218,13 @@ async fn test_list_posts_filter_title_contains() {
     };
 
     app.client
-        .post(format!("{}/v1/posts", app.base_url))
+        .post(format!("{}/api/v1/posts", app.base_url))
         .json(&post1)
         .send()
         .await
         .unwrap();
     app.client
-        .post(format!("{}/v1/posts", app.base_url))
+        .post(format!("{}/api/v1/posts", app.base_url))
         .json(&post2)
         .send()
         .await
@@ -235,7 +233,7 @@ async fn test_list_posts_filter_title_contains() {
     // Query for title_contains="Apple"
     let response = app
         .client
-        .get(format!("{}/v1/posts", app.base_url))
+        .get(format!("{}/api/v1/posts", app.base_url))
         .query(&[("title_contains", "Apple")])
         .send()
         .await

@@ -8,7 +8,7 @@ use crate::core::errors::AppError;
 pub struct JsonExtractor<T>(pub T);
 
 impl From<JsonRejection> for AppError {
-    fn from(rejection: JsonRejection) -> Self {
-        Self::BodyParsingError(rejection.to_string())
+    fn from(_rejection: JsonRejection) -> Self {
+        Self::BodyParsingError("Bad request error".to_string())
     }
 }

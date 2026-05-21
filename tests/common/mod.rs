@@ -1,6 +1,6 @@
-use axum_diesel_starter::core::db::{create_pool, run_migrations};
-use axum_diesel_starter::core::routes::app_router;
-use axum_diesel_starter::core::state::AppState;
+use laxum::core::db::{create_pool, run_migrations};
+use laxum::core::routes::app_router;
+use laxum::core::state::AppState;
 
 pub struct TestApp {
     pub client: reqwest::Client,

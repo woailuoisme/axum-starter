@@ -1,16 +1,28 @@
 use axum::extract::State;
 use axum::Json;
 
-use super::{CreatePostRequest, PostResponse};
-use crate::core::extractors::JsonExtractor;
+use super::CreatePostRequest;
+use crate::core::request::FormRequest;
+use crate::core::resource::JsonResource;
 use crate::core::state::AppState;
 use crate::features::posts::model::PostError;
 use crate::features::posts::repository as post_repository;
+use crate::features::posts::resources::PostResource;
 
+#[utoipa::path(
+    post,
+    path = "/api/v1/posts",
+    request_body = CreatePostRequest,
+    responses(
+        (status = 200, description = "Post created successfully", body = PostResource),
+        (status = 400, description = "Bad request — missing or invalid fields"),
+    ),
+    tag = "posts"
+)]
 pub async fn create_post(
     State(state): State<AppState>,
-    JsonExtractor(new_post): JsonExtractor<CreatePostRequest>,
-) -> Result<Json<PostResponse>, PostError> {
+    FormRequest(new_post): FormRequest<CreatePostRequest>,
+) -> Result<Json<PostResource>, PostError> {
     let new_post_db = post_repository::NewPostDb {
         title: new_post.title,
         body: new_post.body,
@@ -21,12 +33,5 @@ pub async fn create_post(
         .await
         .map_err(PostError::InfraError)?;
 
-    let post_response = PostResponse {
-        id: created_post.id,
-        title: created_post.title,
-        body: created_post.body,
-        published: created_post.published,
-    };
-
-    Ok(Json(post_response))
+    Ok(Json(PostResource::make(created_post)))
 }
