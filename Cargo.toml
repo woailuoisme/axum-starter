@@ -24,16 +24,66 @@ missing_errors_doc      = "allow" # 允许 pub fn 的 doc 注释中省略 # Erro
 missing_panics_doc      = "allow" # 允许 pub fn 的 doc 注释中省略 # Panics 小节
 
 [dependencies]
-axum = { version = "0.8.9", features = ["macros", "tokio"] }   # Web 框架：基于 Tokio 的异步 HTTP 路由与处理
-axum-macros = "0.5"                                             # Axum 过程宏：调试 handler 签名，如 #[debug_handler]
-chrono = { version = "0.4.44", features = ["serde"] }          # 日期与时间处理，支持序列化/反序列化
-diesel = { version = "2.3.9", features = ["postgres", "uuid", "serde_json"] } # ORM：类型安全的 SQL 查询构建与数据库操作
-diesel_migrations = "2.3.2"                                     # Diesel 数据库迁移管理，支持嵌入式迁移
-deadpool-diesel = { version = "0.6.1", features = ["postgres"] } # Diesel 异步连接池，基于 deadpool 实现
-dotenvy = "0.15.7"                                              # 从 .env 文件加载环境变量
-serde = { version = "1.0.228", features = ["derive"] }         # 序列化/反序列化框架，提供 Serialize/Deserialize derive 宏
-serde_json = "1.0.149"                                          # JSON 序列化与反序列化实现
-tokio = { version = "1.52.3", features = ["sync", "macros", "rt-multi-thread"] } # 异步运行时：提供多线程任务调度与异步 I/O
-tracing = "0.1.44"                                              # 结构化日志与诊断追踪门面（Facade）
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] } # tracing 的订阅实现，支持按日志级别过滤输出
-uuid = { version = "1.23", features = ["fast-rng", "v4", "serde"] }    # UUID 生成与解析，支持 v4 随机 UUID 及序列化
+# ===== Web 框架 & HTTP =====
+axum        = { version = "0.8.9", features = ["macros", "http2", "multipart"] }         # 异步 HTTP 路由与请求处理
+axum-extra  = { version = "0.12.6", features = ["typed-header", "cookie"] }                       # Axum 提取器扩展：包含 TypedHeader 和 Cookie 支持
+axum-macros = "0.5"                                                     # #[debug_handler] 等调试宏，辅助 handler 签名检查
+tower-http  = { version = "0.6", features = ["trace", "cors", "compression-full", "request-id"] } # HTTP 中间件：CORS / 链路追踪 / 响应压缩 / 请求 ID
+reqwest     = { version = "0.13", features = ["json", "rustls"], default-features = false }    # HTTP 客户端，rustls 避免依赖 OpenSSL
+
+# ===== 异步运行时 =====
+tokio = { version = "1.52.3", features = ["sync", "macros", "rt-multi-thread"] } # 多线程异步运行时
+
+# ===== 数据库 & ORM =====
+diesel            = { version = "2.3.9", features = ["postgres", "sqlite", "uuid", "serde_json"] } # 类型安全的 SQL 查询构建
+diesel_migrations = "2.3.2"                                             # 嵌入式数据库迁移管理
+deadpool-diesel   = { version = "0.6.1", features = ["postgres"] }     # 基于 deadpool 的异步连接池
+
+# ===== 序列化 =====
+serde      = { version = "1.0.228", features = ["derive"] }            # Serialize / Deserialize derive 宏
+serde_json = "1.0.149"                                                  # JSON 编解码
+uuid       = { version = "1.23", features = ["fast-rng", "v4", "serde"] } # v4 随机 UUID，支持序列化
+chrono     = { version = "0.4.44", features = ["serde"] }              # 日期时间类型，支持序列化
+
+# ===== 认证 & 安全 =====
+jsonwebtoken = "10.4"                                                    # JWT 签发与验证（HS256 / RS256）
+argon2       = { version = "0.5.3", features = ["std"] }                # 密码哈希算法，用于安全存储用户密码
+secrecy      = { version = "0.10.3", features = ["serde"] }              # 敏感数据包装（防止日志泄露，如密码、JWT 密钥）
+
+# ===== 邮件服务 =====
+lettre    = { version = "0.11", default-features = false, features = ["smtp-transport", "tokio1-rustls-tls", "builder"] } # SMTP 邮件发送
+resend-rs = "0.25.1"                                                    # Resend API 邮件服务
+
+# ===== 错误处理 =====
+thiserror = "2"                                                         # derive 式错误类型，用于领域层 / 基础设施层
+anyhow    = "1"                                                         # 应用层错误传播（仅 main.rs / bin 入口，勿用于库层）
+
+# ===== 请求校验 =====
+validator = { version = "0.20", features = ["derive"] }                 # 字段级校验宏：#[validate(email)], #[validate(length(min=1))]
+
+# ===== 日志 & 追踪 =====
+tracing            = "0.1.44"                                           # 结构化日志门面（Facade）
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] } # 日志订阅实现：env-filter 按级别过滤，json 用于生产环境结构化输出
+
+# ===== 配置 =====
+dotenvy = "0.15.7"                                                      # 从 .env 文件加载环境变量
+
+# ===== 其它工具 =====
+rand = "0.10"                                                            # 随机数生成器（用于 Token 生成等）
+
+# ===== OpenAPI / Swagger 文档 =====
+utoipa            = { version = "5.5", features = ["axum_extras", "uuid", "chrono"] } # 自动提取 OpenAPI 规范
+utoipa-scalar = { version = "0.3.0", features = ["axum"] }                            # 将 Scalar UI 挂载为 Axum 路由
+
+# ===== Excel 导入导出 =====
+calamine        = "0.35.0"                                                # Excel 读取器 (导入)
+rust_xlsxwriter = "0.95.0"                                                # Excel 写入器 (导出)
+
+# ===== 对象存储 =====
+rust-s3 = { version = "0.37.2", default-features = false, features = ["tokio-rustls-tls"] } # S3 兼容对象存储客户端 (支持 Garage, Cloudflare R2 等)
+
+# ===== 后台任务 & 队列 =====
+apalis          = "0.7.4"                                                           # 后台任务核心框架
+apalis-cron     = "0.7.4"                                                           # 定时任务 (Cron) 触发支持
+apalis-redis    = "0.7.4"                                                           # Redis 任务队列后端，提供持久化与极速处理支持
+apalis-board    = { version = "1.0.0-rc.8", features = ["axum"] }                   # 后台任务可视化控制台/API 支持

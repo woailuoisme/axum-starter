@@ -1,11 +1,59 @@
 {
   "version": 1,
   "skills": {
-    "axum-rust-template": {
-      "source": "eng0ai/eng0-template-skills",
+    "axum-code-review": {
+      "source": "existential-birds/beagle",
       "sourceType": "github",
-      "skillPath": "axum-rust-template/SKILL.md",
-      "computedHash": "3b2d3c38ac83b7c640b5700e8da442b9b5594c5fa01642b91637ec838b4e480c"
+      "skillPath": "plugins/beagle-rust/skills/axum-code-review/SKILL.md",
+      "computedHash": "81e29f40aee743e27b934f7cc190dc65bf4a073e4bded215a333a189a8ef5e5a"
+    },
+    "axum-web-framework": {
+      "source": "manutej/luxor-claude-marketplace",
+      "sourceType": "github",
+      "skillPath": "plugins/luxor-backend-toolkit/skills/axum-web-framework/SKILL.md",
+      "computedHash": "4bf0bf5ad32cdcf46aa63c14a85f29f2059d6e885764b5c487bcfa3d167bdf7f"
+    },
+    "rust-async-patterns": {
+      "source": "wshobson/agents",
+      "sourceType": "github",
+      "skillPath": "plugins/systems-programming/skills/rust-async-patterns/SKILL.md",
+      "computedHash": "1e68b5edfa95069e54af75acf2a34634a5d0266021fa4af3b9706eaec5b6207e"
+    },
+    "rust-best-practices": {
+      "source": "apollographql/skills",
+      "sourceType": "github",
+      "skillPath": "skills/rust-best-practices/SKILL.md",
+      "computedHash": "fd336f2f772eb46ddf8658de5f9dd8faa1f35615b316665307fc82eeb4b2e658"
+    },
+    "rust-engineer": {
+      "source": "jeffallan/claude-skills",
+      "sourceType": "github",
+      "skillPath": "skills/rust-engineer/SKILL.md",
+      "computedHash": "f8093c6253afe24bbac3c3328c3ca07e9ef089758896ba10221ed0f2078cb2a0"
+    },
+    "rust-patterns": {
+      "source": "affaan-m/everything-claude-code",
+      "sourceType": "github",
+      "skillPath": "skills/rust-patterns/SKILL.md",
+      "computedHash": "99cc1d840bb3e5d911051b115e5da518f3f3ca74f3a8a3e89369c6da9298afa1"
+    },
+    "rust-skills": {
+      "source": "leonardomso/rust-skills",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "6451366a387b2c62fbebfefc955ae2c88be99fe3a3af739072df96a7fb2d4028"
+    },
+    "rust-testing": {
+      "source": "affaan-m/everything-claude-code",
+      "sourceType": "github",
+      "skillPath": "skills/rust-testing/SKILL.md",
+      "computedHash": "8f6cab4bcbdc5bd8c19f179e893ca5d502604a03e4e443bd27ba7c3a88a93add"
+    },
+    "utoipa-axum": {
+      "source": "suryavirkapur/skills",
+      "sourceType": "github",
+      "skillPath": "skills/utoipa-axum/SKILL.md",
+      "computedHash": "44e20b6a307d85569eb5808fdf94bd87e2b2734437af301b72441023fdcb0431"
     }
   }
 }
