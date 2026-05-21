@@ -9,4 +9,4 @@ pre-commit:
       run: cargo fmt --all -- --check
     rust-clippy:
       glob: "*.rs"
-      run: cargo clippy --workspace --all-targets --all-features -- -A clippy::wildcard_imports -A clippy::use_self -A clippy::option_if_let_else
+      run: cargo clippy --workspace --all-targets --all-features -- -D warnings

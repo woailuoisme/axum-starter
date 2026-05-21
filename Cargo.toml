@@ -22,6 +22,10 @@ complexity  = { level = "warn",  priority = -1 } # 检测过于复杂的代码�
 module_name_repetitions = "allow" # 允许模块名与类型名重复（如 errors::AppError）
 missing_errors_doc      = "allow" # 允许 pub fn 的 doc 注释中省略 # Errors 小节
 missing_panics_doc      = "allow" # 允许 pub fn 的 doc 注释中省略 # Panics 小节
+wildcard_imports        = "allow" # 允许使用通配符导入（如 diesel schema 中常见）
+use_self                = "allow" # 允许不强制要求使用 Self 替代结构体名
+option_if_let_else      = "allow" # 允许使用 if let/else 代替 Option::map_or
+
 
 [dependencies]
 # ===== Web 框架 & HTTP =====
