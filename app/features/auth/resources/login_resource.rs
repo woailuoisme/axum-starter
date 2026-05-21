@@ -1,5 +1,5 @@
 // app/features/auth/resources/login_resource.rs
-use crate::core::resource::JsonResource;
+use crate::core::http::resource::JsonResource;
 use crate::features::auth::models::User;
 use crate::features::auth::resources::user_resource::UserResource;
 use serde::Serialize;

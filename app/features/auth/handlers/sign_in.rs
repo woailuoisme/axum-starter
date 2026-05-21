@@ -1,8 +1,10 @@
 // app/features/auth/handlers/sign_in.rs
-use crate::core::request::FormRequest;
-use crate::core::resource::JsonResource;
-use crate::core::response::ApiResponse;
-use crate::core::state::AppState;
+use crate::configs::config;
+use crate::core::hash::Hash;
+use crate::core::http::request::FormRequest;
+use crate::core::http::resource::JsonResource;
+use crate::core::http::response::ApiResponse;
+use crate::core::http::state::AppState;
 use crate::features::auth::dto::openapi_responses::{
     ErrorResponse, LoginApiResponse, ValidationErrorResponse,
 };
@@ -11,7 +13,6 @@ use crate::features::auth::errors::AuthError;
 use crate::features::auth::jwt::encode_token;
 use crate::features::auth::repo::find_user_by_email;
 use crate::features::auth::resources::login_resource::LoginResource;
-use argon2::{Argon2, PasswordHash, PasswordVerifier};
 use axum::{extract::State, response::IntoResponse};
 
 /// POST /auth/sign-in
@@ -35,21 +36,14 @@ pub async fn sign_in(
         .await?
         .ok_or(AuthError::InvalidCredentials)?;
 
-    let is_valid = match PasswordHash::new(&user.password_hash) {
-        Ok(parsed_hash) => Argon2::default()
-            .verify_password(payload.password.as_bytes(), &parsed_hash)
-            .is_ok(),
-        Err(_) => false,
-    };
+    let is_valid = Hash::check(&payload.password, &user.password_hash).unwrap_or(false);
 
     if !is_valid {
         return Err(AuthError::InvalidCredentials);
     }
 
-    let secret = std::env::var("JWT_SECRET")
-        .or_else(|_| std::env::var("APP_KEY"))
-        .unwrap_or_else(|_| "secret".to_string());
-    let token = encode_token(user.id, &user.email, &secret)
+    let secret = config().jwt_secret();
+    let token = encode_token(user.id, &user.email, secret)
         .map_err(|e| AuthError::Internal(format!("Token encoding error: {e}")))?;
 
     let login_res = LoginResource::make((token, user));

@@ -1,0 +1,10 @@
+[cache]
+default = "array"
+prefix = "laxum_cache"
+
+[cache.stores.array]
+driver = "array"
+
+[cache.stores.redis]
+driver = "redis"
+connection = "cache"

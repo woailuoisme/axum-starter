@@ -1,6 +1,6 @@
-use laxum::core::db::{create_pool, run_migrations};
-use laxum::core::routes::app_router;
-use laxum::core::state::AppState;
+use laxum::core::database::connection::{create_pool, run_migrations};
+use laxum::core::http::state::AppState;
+use laxum::routes::app_router;
 
 pub struct TestApp {
     pub client: reqwest::Client,

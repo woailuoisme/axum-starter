@@ -1,5 +1,5 @@
 // app/features/posts/resources/post_resource.rs
-use crate::core::resource::JsonResource;
+use crate::core::http::resource::JsonResource;
 use crate::features::posts::model::PostModel;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;

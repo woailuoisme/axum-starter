@@ -1,6 +1,7 @@
 // app/features/auth/middleware/guard.rs
-use crate::core::response::ApiResponse;
-use crate::core::state::AppState;
+use crate::configs::config;
+use crate::core::http::response::ApiResponse;
+use crate::core::http::state::AppState;
 use crate::features::auth::jwt::decode_token;
 use crate::features::auth::models::User;
 use crate::features::auth::repo::find_user_by_id;
@@ -24,12 +25,10 @@ pub async fn auth_middleware(
         .get(axum::http::header::AUTHORIZATION)
         .and_then(|h| h.to_str().ok().and_then(|s| s.strip_prefix("Bearer ")));
 
-    let jwt_secret = std::env::var("JWT_SECRET")
-        .or_else(|_| std::env::var("APP_KEY"))
-        .unwrap_or_else(|_| "secret".to_string());
+    let jwt_secret = config().jwt_secret();
 
     match token_opt {
-        Some(token) => match decode_token(token, &jwt_secret) {
+        Some(token) => match decode_token(token, jwt_secret) {
             Ok(claims) => {
                 if let Ok(user_id) = uuid::Uuid::parse_str(&claims.sub) {
                     match find_user_by_id(&state.pool, user_id).await {

@@ -1,8 +1,9 @@
 // app/features/auth/handlers/update_profile.rs
-use crate::core::request::FormRequest;
-use crate::core::resource::JsonResource;
-use crate::core::response::ApiResponse;
-use crate::core::state::AppState;
+use crate::core::hash::Hash;
+use crate::core::http::request::FormRequest;
+use crate::core::http::resource::JsonResource;
+use crate::core::http::response::ApiResponse;
+use crate::core::http::state::AppState;
 use crate::features::auth::dto::openapi_responses::{
     ErrorResponse, UserApiResponse, ValidationErrorResponse,
 };
@@ -11,18 +12,10 @@ use crate::features::auth::errors::AuthError;
 use crate::features::auth::models::User;
 use crate::features::auth::repo::{find_user_by_email, update_user};
 use crate::features::auth::resources::user_resource::UserResource;
-use argon2::{
-    password_hash::{rand_core::OsRng, PasswordHasher, SaltString},
-    Argon2,
-};
 use axum::{extract::State, response::IntoResponse};
 
 fn hash_password(password: &str) -> Result<String, AuthError> {
-    let salt = SaltString::generate(&mut OsRng);
-    Argon2::default()
-        .hash_password(password.as_bytes(), &salt)
-        .map(|h| h.to_string())
-        .map_err(|e| AuthError::Internal(format!("Password hashing failed: {e}")))
+    Hash::make(password).map_err(|e| AuthError::Internal(format!("Password hashing failed: {e}")))
 }
 
 /// PATCH /auth/update-profile

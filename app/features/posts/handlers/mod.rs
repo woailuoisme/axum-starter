@@ -1,4 +1,4 @@
-use crate::core::request::ValidateRequest;
+use crate::core::http::request::ValidateRequest;
 use crate::features::posts::resources::PostResource;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;

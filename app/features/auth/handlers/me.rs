@@ -1,6 +1,6 @@
 // app/features/auth/handlers/me.rs
-use crate::core::resource::JsonResource;
-use crate::core::response::ApiResponse;
+use crate::core::http::resource::JsonResource;
+use crate::core::http::response::ApiResponse;
 use crate::features::auth::dto::openapi_responses::{ErrorResponse, UserApiResponse};
 use crate::features::auth::models::User;
 use crate::features::auth::resources::user_resource::UserResource;

@@ -1,8 +1,10 @@
 // app/features/auth/handlers/verify_otp.rs
-use crate::core::request::FormRequest;
-use crate::core::resource::JsonResource;
-use crate::core::response::ApiResponse;
-use crate::core::state::AppState;
+use crate::configs::config;
+use crate::core::hash::Hash;
+use crate::core::http::request::FormRequest;
+use crate::core::http::resource::JsonResource;
+use crate::core::http::response::ApiResponse;
+use crate::core::http::state::AppState;
 use crate::features::auth::dto::openapi_responses::{
     ErrorResponse, LoginApiResponse, ValidationErrorResponse,
 };
@@ -11,18 +13,10 @@ use crate::features::auth::errors::AuthError;
 use crate::features::auth::jwt::encode_token;
 use crate::features::auth::repo::{create_user, delete_otp, find_otp, find_user_by_email};
 use crate::features::auth::resources::login_resource::LoginResource;
-use argon2::{
-    password_hash::{rand_core::OsRng, PasswordHasher, SaltString},
-    Argon2,
-};
 use axum::{extract::State, response::IntoResponse};
 
 fn hash_password(password: &str) -> Result<String, AuthError> {
-    let salt = SaltString::generate(&mut OsRng);
-    Argon2::default()
-        .hash_password(password.as_bytes(), &salt)
-        .map(|h| h.to_string())
-        .map_err(|e| AuthError::Internal(format!("Password hashing failed: {e}")))
+    Hash::make(password).map_err(|e| AuthError::Internal(format!("Password hashing failed: {e}")))
 }
 
 /// POST /auth/verify-otp
@@ -67,10 +61,8 @@ pub async fn verify_otp(
     };
 
     // Generate token
-    let secret = std::env::var("JWT_SECRET")
-        .or_else(|_| std::env::var("APP_KEY"))
-        .unwrap_or_else(|_| "secret".to_string());
-    let token = encode_token(user.id, &user.email, &secret)
+    let secret = config().jwt_secret();
+    let token = encode_token(user.id, &user.email, secret)
         .map_err(|e| AuthError::Internal(format!("Token encoding error: {e}")))?;
 
     let login_res = LoginResource::make((token, user));

@@ -1,0 +1,8 @@
+[services]
+
+[services.resend]
+key = ""
+
+[services.s3]
+endpoint = ""
+region = "us-east-1"

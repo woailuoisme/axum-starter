@@ -75,6 +75,8 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] } #
 
 # ===== 配置 =====
 dotenvy = "0.15.7"                                                      # 从 .env 文件加载环境变量
+config = { version = "0.15.23", default-features = false, features = ["toml"] } # 多来源配置加载，读取 Laravel 风格 TOML 配置
+toml = "1.1.2"                                                          # TOML 编解码，配合 serde 处理配置文件
 
 # ===== 其它工具 =====
 rand = "0.10"                                                            # 随机数生成器（用于 Token 生成等）
@@ -83,7 +85,6 @@ rand = "0.10"                                                            # 随�
 utoipa            = { version = "5.5", features = ["axum_extras", "uuid", "chrono"] } # 自动提取 OpenAPI 规范
 utoipa-redoc      = { version = "6",   features = ["axum"] }                          # ReDoc UI 服务端点
 utoipa-scalar     = { version = "0.3", features = ["axum"] }                          # Scalar UI 服务端点
-
 
 # ===== Excel 导入导出 =====
 calamine        = "0.35.0"                                                # Excel 读取器 (导入)
@@ -98,7 +99,12 @@ apalis-cron     = "1.0.0-rc.8"   # 定时任务 (Cron) 触发支持
 apalis-redis    = "1.0.0-rc.8"   # Redis 任务队列后端，提供持久化与极速处理支持
 apalis-board    = { version = "1.0.0-rc.8", features = ["axum"] }                   # 后台任务可视化控制台/API 支持
 
-clap = { version = "4.6.1", features = ["derive"] }
+# ===== CLI & 命令行 =====
+clap = { version = "4.6.1", features = ["derive"] }                                 # 命令行参数解析宏支持
+
+# ===== 缓存 & 异步扩展 =====
+redis = { version = "1.2.1", features = ["tokio-comp", "connection-manager"] }      # 异步 Redis 客户端及连接管理器
+async-trait = "0.1.89"                 # 支持在 trait 中定义和使用 async fn 的宏
 
 [lib]
 path = "app/lib.rs"

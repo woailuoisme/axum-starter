@@ -1,0 +1,19 @@
+[filesystems]
+default = "local"
+
+[filesystems.disks.local]
+driver = "local"
+root = "storage/app/private"
+
+[filesystems.disks.public]
+driver = "local"
+root = "storage/app/public"
+url = "/storage"
+
+[filesystems.disks.s3]
+driver = "s3"
+key = ""
+secret = ""
+region = "us-east-1"
+bucket = ""
+endpoint = ""

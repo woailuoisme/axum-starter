@@ -1,5 +1,5 @@
 // app/features/auth/handlers/sign_out.rs
-use crate::core::response::ApiResponse;
+use crate::core::http::response::ApiResponse;
 use crate::features::auth::dto::openapi_responses::{ErrorResponse, MessageApiResponse};
 use crate::features::auth::models::User;
 use axum::response::IntoResponse;

@@ -1,0 +1,10 @@
+[logging]
+default = "stack"
+level = "debug"
+
+[logging.channels.stack]
+driver = "stack"
+channels = ["stderr"]
+
+[logging.channels.stderr]
+driver = "stderr"

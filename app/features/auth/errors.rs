@@ -1,5 +1,5 @@
 // app/features/auth/errors.rs
-use crate::core::errors::InfraError;
+use crate::core::exceptions::InfraError;
 use axum::{http::StatusCode, response::IntoResponse, Json};
 use serde_json::json;
 

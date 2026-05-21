@@ -1,0 +1,10 @@
+[app]
+name = "laxum"
+env = "local"
+debug = true
+key = ""
+url = "http://localhost:8000"
+
+[app.server]
+host = "127.0.0.1"
+port = 8000

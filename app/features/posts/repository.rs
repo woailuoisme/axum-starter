@@ -6,10 +6,10 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use super::model::PostModel;
-use crate::core::db::schema::posts;
-use crate::core::db::CustomUuid;
-use crate::core::errors::InfraError;
-use crate::core::state::DbPool;
+use crate::core::database::schema::posts;
+use crate::core::database::types::CustomUuid;
+use crate::core::exceptions::InfraError;
+use crate::core::http::state::DbPool;
 
 #[derive(Serialize, Queryable, Selectable)]
 #[diesel(table_name = posts)]

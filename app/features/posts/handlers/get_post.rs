@@ -2,10 +2,10 @@ use axum::extract::State;
 use axum::Json;
 use uuid::Uuid;
 
-use crate::core::errors::InfraError;
-use crate::core::extractors::PathExtractor;
-use crate::core::resource::JsonResource;
-use crate::core::state::AppState;
+use crate::core::exceptions::InfraError;
+use crate::core::http::extractors::PathExtractor;
+use crate::core::http::resource::JsonResource;
+use crate::core::http::state::AppState;
 use crate::features::posts::model::PostError;
 use crate::features::posts::repository as post_repository;
 use crate::features::posts::resources::PostResource;

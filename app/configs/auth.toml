@@ -1,0 +1,9 @@
+[auth]
+guard = "api"
+password_reset_expire_minutes = 60
+
+[auth.jwt]
+secret = ""
+ttl_minutes = 60
+refresh_ttl_minutes = 20160
+algorithm = "HS256"

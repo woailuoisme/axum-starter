@@ -1,5 +1,5 @@
 // app/features/auth/dto/request.rs
-use crate::core::request::ValidateRequest;
+use crate::core::http::request::ValidateRequest;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use validator::Validate;

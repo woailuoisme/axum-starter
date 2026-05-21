@@ -1,0 +1,7 @@
+[hashing]
+driver = "argon2"
+
+[hashing.argon2]
+memory_cost = 19456
+time_cost = 2
+parallelism = 1

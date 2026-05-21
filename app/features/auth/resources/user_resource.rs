@@ -1,5 +1,5 @@
 // app/features/auth/resources/user_resource.rs
-use crate::core::resource::JsonResource;
+use crate::core::http::resource::JsonResource;
 use crate::features::auth::models::User;
 use chrono::NaiveDateTime;
 use serde::Serialize;

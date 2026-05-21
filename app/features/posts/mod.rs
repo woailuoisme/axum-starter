@@ -3,7 +3,7 @@ use axum::{
     Router,
 };
 
-use crate::core::state::AppState;
+use crate::core::http::state::AppState;
 
 pub mod handlers;
 pub mod model;

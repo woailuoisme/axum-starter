@@ -1,0 +1,9 @@
+[mail]
+mailer = "smtp"
+host = "127.0.0.1"
+port = 587
+username = "null"
+password = "null"
+encryption = "tls"
+from_address = "noreply@example.com"
+from_name = "laxum"

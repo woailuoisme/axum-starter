@@ -1,5 +1,5 @@
 // src/app/features/auth/mod.rs
-use crate::core::state::AppState;
+use crate::core::http::state::AppState;
 use axum::Router;
 
 pub mod dto;
