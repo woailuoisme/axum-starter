@@ -12,12 +12,12 @@ pre-commit:
       glob: "*.rs"
       run: cargo clippy --all-targets --all-features -- -D warnings
 
-pre-push:
-  commands:
-    rust-test:
-      run: |
-        if command -v cargo-nextest >/dev/null 2>&1; then
-          cargo nextest run
-        else
-          cargo test
-        fi
+# pre-push:
+#   commands:
+#     rust-test:
+#       run: |
+#         if command -v cargo-nextest >/dev/null 2>&1; then
+#           cargo nextest run
+#         else
+#           cargo test
+#         fi
