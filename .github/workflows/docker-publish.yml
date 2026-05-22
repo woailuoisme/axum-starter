@@ -29,14 +29,6 @@ concurrency:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - dockerfile: Dockerfile
-            tag: trixie-slim
-          - dockerfile: Dockerfile.alpine
-            tag: alpine-3.23
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -53,7 +45,7 @@ jobs:
         with:
           images: ${{ inputs.docker_username || secrets.DOCKERHUB_USERNAME }}/${{ inputs.image_name || 'laxum' }}
           tags: |
-            type=raw,value=${{ matrix.tag }}
+            type=raw,value=trixie-slim
 
       - name: Log in to Docker Hub
         if: github.event_name != 'pull_request'
@@ -66,10 +58,10 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ${{ matrix.dockerfile }}
+          file: Dockerfile
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=${{ matrix.tag }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.tag }}
+          cache-from: type=gha,scope=trixie-slim
+          cache-to: type=gha,mode=max,scope=trixie-slim

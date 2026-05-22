@@ -3,6 +3,7 @@ services:
     image: laxum:latest
     build:
       context: .
+      dockerfile: Dockerfile
       args:
         RUST_VERSION: "1.95"
         APP_NAME: laxum
