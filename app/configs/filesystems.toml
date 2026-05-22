@@ -17,3 +17,19 @@ secret = ""
 region = "us-east-1"
 bucket = ""
 endpoint = ""
+url = ""
+
+[filesystems.disks.r2]
+driver = "r2"
+key = ""
+secret = ""
+account_id = ""
+bucket = ""
+url = ""
+
+[filesystems.disks.garage]
+driver = "garage"
+key = ""
+secret = ""
+endpoint = ""
+bucket = ""

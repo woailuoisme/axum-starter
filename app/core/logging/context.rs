@@ -83,3 +83,44 @@ impl LogContext for Option<serde_json::Map<String, Value>> {
         self.map(Value::Object)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn converts_value_to_context() {
+        let val = json!({"key": "value"});
+        let ctx = val.into_context();
+        assert!(ctx.is_some());
+    }
+
+    #[test]
+    fn converts_unit_to_context() {
+        let ctx = ().into_context();
+        assert!(ctx.is_none());
+    }
+
+    #[test]
+    fn converts_map_to_context() {
+        let mut map = serde_json::Map::new();
+        map.insert("test".to_string(), json!("value"));
+        let ctx = map.into_context();
+        assert!(ctx.is_some());
+    }
+
+    #[test]
+    fn adds_value_to_map() {
+        let mut map = serde_json::Map::new();
+        add_value_to_map(&mut map, json!({"key": "value"}));
+        assert_eq!(map.get("key"), Some(&json!("value")));
+    }
+
+    #[test]
+    fn adds_non_object_value_to_map() {
+        let mut map = serde_json::Map::new();
+        add_value_to_map(&mut map, json!("string_value"));
+        assert_eq!(map.get("context_value"), Some(&json!("string_value")));
+    }
+}

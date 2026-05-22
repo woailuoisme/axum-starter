@@ -15,7 +15,7 @@ help: ## Display this help message
 
 .PHONY: dev
 dev: ## Run development server with auto-reload (cargo-watch)
-	$(CARGO) watch -x run
+	@lsof -ti tcp:$${APP_PORT:-8000} | xargs kill -9 2>/dev/null; $(CARGO) watch -x run
 
 .PHONY: run
 run: ## Run the application (no auto-reload)

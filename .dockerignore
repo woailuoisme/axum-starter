@@ -1,36 +1,46 @@
-# Include any files or directories that you don't want to be copied to your
-# container here (e.g., local build artifacts, temporary files, etc.).
-#
-# For more help, visit the .dockerignore file reference guide at
-# https://docs.docker.com/engine/reference/builder/#dockerignore-file
+# ── Build artifacts ───────────────────────────────────────────────────────────
+/target
+/bin
 
-**/.DS_Store
-**/.classpath
-**/.dockerignore
-**/.env
+# ── Environment & secrets ─────────────────────────────────────────────────────
+.env
+.env.production
+**/secrets.dev.yaml
+**/values.dev.yaml
+
+# ── Git ───────────────────────────────────────────────────────────────────────
 **/.git
 **/.gitignore
+
+# ── IDE & OS ──────────────────────────────────────────────────────────────────
+**/.DS_Store
+**/.idea
+**/.vscode
+**/.vs
+**/.classpath
 **/.project
 **/.settings
+
+# ── Docker ────────────────────────────────────────────────────────────────────
+**/.dockerignore
+**/Dockerfile*
+**/docker-compose*
+**/compose*
+
+# ── Project-specific ─────────────────────────────────────────────────────────
+.agents
+.specify
+specs
+db.sqlite
+storage/logs
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
 **/.toolstarget
-**/.vs
-**/.vscode
 **/*.*proj.user
 **/*.dbmdl
 **/*.jfm
 **/charts
-**/docker-compose*
-**/compose*
-**/Dockerfile*
 **/node_modules
 **/npm-debug.log
-**/secrets.dev.yaml
-**/values.dev.yaml
-/bin
-/target
 LICENSE
 README.md
-
-.agents
-.specify
-specs

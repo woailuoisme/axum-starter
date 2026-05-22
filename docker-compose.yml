@@ -7,15 +7,18 @@ services:
         RUST_VERSION: "1.95"
         APP_NAME: laxum
     environment:
-      - PORT=3000
-      # SQLite (Default)
-      - DATABASE_URL=sqlite://db.sqlite
-      # PostgreSQL
-      # - DATABASE_URL=postgres://postgres:postgres@host.docker.internal:5432/project_f
-      - HOST=0.0.0.0
-      - RUST_LOG=info
+      - APP_ENV=production
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+      # SQLite (default)
+      - DB_CONNECTION=sqlite
+      - DB_SQLITE_URL=sqlite://db.sqlite
+      # PostgreSQL (uncomment to use)
+      # - DB_CONNECTION=pgsql
+      # - DB_PGSQL_URL=postgres://postgres:postgres@host.docker.internal:5432/laxum
+      - RUST_LOG=laxum=info,tower_http=info
     ports:
-      - "3000:3000"
+      - "3600:8000"
     networks:
       - backend
 

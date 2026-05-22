@@ -1,9 +1,13 @@
 [mail]
-mailer = "smtp"
-host = "127.0.0.1"
-port = 587
-username = "null"
-password = "null"
-encryption = "tls"
+mailer       = "smtp"
+host         = "127.0.0.1"
+port         = 587
+username     = "null"
+password     = "null"
+encryption   = "tls"
 from_address = "noreply@example.com"
-from_name = "laxum"
+from_name    = "laxum"
+
+# Resend API key — required when mailer = "resend"
+# Override via environment variable: RESEND_API_KEY=re_xxxx
+resend_api_key = ""

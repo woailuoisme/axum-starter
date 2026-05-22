@@ -4,7 +4,16 @@ level = "debug"
 
 [logging.channels.stack]
 driver = "stack"
-channels = ["stderr"]
+channels = ["stderr", "daily"]
 
 [logging.channels.stderr]
 driver = "stderr"
+
+# Laravel 风格的 daily 日志：每天生成一个新文件
+# 生成文件示例：storage/logs/laxum.log.2026-05-22
+[logging.channels.daily]
+driver   = "daily"
+path     = "storage/logs"
+filename = "laxum.log"
+json     = false
+days     = 14   # 保留最近 14 天，同 Laravel 默认值；设为 0 则永不删除

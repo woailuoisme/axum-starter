@@ -11,6 +11,8 @@ pub struct MailConfig {
     pub encryption: String,
     pub from_address: String,
     pub from_name: String,
+    /// Resend API key — required when `mailer = "resend"`
+    pub resend_api_key: String,
 }
 
 impl MailConfig {
@@ -23,5 +25,6 @@ impl MailConfig {
         super::super::apply_string(&mut self.encryption, &["MAIL_ENCRYPTION"]);
         super::super::apply_string(&mut self.from_address, &["MAIL_FROM_ADDRESS", "MAIL_FROM"]);
         super::super::apply_string(&mut self.from_name, &["MAIL_FROM_NAME"]);
+        super::super::apply_string(&mut self.resend_api_key, &["RESEND_API_KEY"]);
     }
 }

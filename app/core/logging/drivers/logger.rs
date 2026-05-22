@@ -1,4 +1,5 @@
 use crate::core::logging::context::{add_value_to_map, get_global_context, LogContext};
+use crate::core::logging::contracts::LoggerContract;
 use serde_json::Value;
 
 /// A channel-specific or stack-specific logger instance mimicking Laravel's Logger
@@ -31,6 +32,18 @@ impl Logger {
     pub fn with_context(mut self, context: Value) -> Self {
         self.context = Some(context);
         self
+    }
+
+    /// Get the channel name
+    #[must_use]
+    pub fn channel_name(&self) -> Option<&str> {
+        self.channel.as_deref()
+    }
+
+    /// Get the stack channels
+    #[must_use]
+    pub fn stack_channels(&self) -> Option<&[String]> {
+        self.stack.as_deref()
     }
 
     pub fn emergency(&self, message: impl std::fmt::Display, context: impl LogContext) {
@@ -157,5 +170,99 @@ impl Logger {
                 }
             },
         }
+    }
+}
+
+impl LoggerContract for Logger {
+    fn emergency(&self, message: impl std::fmt::Display, context: impl LogContext) {
+        self.emergency(message, context);
+    }
+
+    fn alert(&self, message: impl std::fmt::Display, context: impl LogContext) {
+        self.alert(message, context);
+    }
+
+    fn critical(&self, message: impl std::fmt::Display, context: impl LogContext) {
+        self.critical(message, context);
+    }
+
+    fn error(&self, message: impl std::fmt::Display, context: impl LogContext) {
+        self.error(message, context);
+    }
+
+    fn warning(&self, message: impl std::fmt::Display, context: impl LogContext) {
+        self.warning(message, context);
+    }
+
+    fn notice(&self, message: impl std::fmt::Display, context: impl LogContext) {
+        self.notice(message, context);
+    }
+
+    fn info(&self, message: impl std::fmt::Display, context: impl LogContext) {
+        self.info(message, context);
+    }
+
+    fn debug(&self, message: impl std::fmt::Display, context: impl LogContext) {
+        self.debug(message, context);
+    }
+
+    fn log(&self, level: &str, message: impl std::fmt::Display, context: impl LogContext) {
+        self.write(level, message, context);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn creates_logger() {
+        let logger = Logger::new();
+        assert!(logger.channel_name().is_none());
+    }
+
+    #[test]
+    fn sets_channel() {
+        let logger = Logger::new().channel("test");
+        assert_eq!(logger.channel_name(), Some("test"));
+    }
+
+    #[test]
+    fn sets_stack() {
+        let logger = Logger::new().stack(vec!["stderr", "daily"]);
+        assert_eq!(
+            logger.stack_channels(),
+            Some(&["stderr".to_string(), "daily".to_string()][..])
+        );
+    }
+
+    #[test]
+    fn logs_all_levels() {
+        let logger = Logger::new().channel("test");
+
+        logger.emergency("Emergency message", ());
+        logger.alert("Alert message", ());
+        logger.critical("Critical message", ());
+        logger.error("Error message", ());
+        logger.warning("Warning message", ());
+        logger.notice("Notice message", ());
+        logger.info("Info message", ());
+        logger.debug("Debug message", ());
+    }
+
+    #[test]
+    fn logs_with_context() {
+        let logger = Logger::new().channel("test");
+        logger.info("Message with context", json!({"user_id": 123}));
+    }
+
+    #[test]
+    fn logs_with_instance_context() {
+        let logger = Logger::new()
+            .channel("test")
+            .with_context(json!({"request_id": "abc"}));
+
+        logger.info("Message", json!({"user_id": 456}));
     }
 }

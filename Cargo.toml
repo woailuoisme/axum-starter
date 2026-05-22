@@ -53,12 +53,13 @@ serde      = { version = "1.0.228", features = ["derive"] }            # Seriali
 serde_json = "1.0.150"                                                  # JSON 编解码
 uuid       = { version = "1.23", features = ["fast-rng", "v4", "serde"] } # v4 随机 UUID，支持序列化
 chrono     = { version = "0.4.44", features = ["serde"] }              # 日期时间类型，支持序列化
-chrono-tz  = "0.9"                                                     # 时区支持
+chrono-tz  = "0.10"                                                     # 时区支持
 
 
 # ===== 认证 & 安全 =====
 jsonwebtoken = { version = "10.4", features = ["rust_crypto"] }        # JWT 签发与验证（HS256 / RS256）
 argon2       = { version = "0.5.3", features = ["std"] }                # 密码哈希算法，用于安全存储用户密码
+bcrypt = "0.19.1"
 secrecy      = { version = "0.10.3", features = ["serde"] }              # 敏感数据包装（防止日志泄露，如密码、JWT 密钥）
 
 # ===== 邮件服务 =====
@@ -73,11 +74,11 @@ anyhow    = "1"                                                         # 应用
 validator = { version = "0.20", features = ["derive"] }                 # 字段级校验宏：#[validate(email)], #[validate(length(min=1))]
 
 # ===== 日志 & 追踪 =====
-tracing            = "0.1.44"                                           # 结构化日志门面（Facade）
-tracing-error = "0.2.1"
-tracing-log = "0.2.0"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] } # 日志订阅实现：env-filter 按级别过滤，json 用于生产环境结构化输出
-log = "0.4.29"
+tracing            = "0.1.44"                                           # 结构化日志门面（Facade）：提供 tracing::info!/error!/warn!/debug! 等宏，用于 logger.rs 中发出日志事件
+tracing-error      = "0.2.1"                                            # 错误追踪层：ErrorLayer 将 span 上下文附加到错误中，配合 anyhow 显示完整调用链
+tracing-appender = "0.2.5"
+tracing-log        = "0.2.0"                                            # log → tracing 桥接：LogTracer::init() 将 diesel/reqwest/lettre 等第三方库的 log::info! 统一转发到 tracing subscriber
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] } # 日志订阅实现：env-filter 按级别过滤，json 用于生产环境结构化输出，fmt 用于开发环境可读输出
 
 # ===== 配置 =====
 dotenvy = "0.15.7"                                                      # 从 .env 文件加载环境变量
@@ -111,9 +112,10 @@ colored = "3.1.1"
 indicatif = "0.18.4"
 
 # ===== 缓存 & 异步扩展 =====
-moka = { version = "0.12.8", features = ["future"] }
+moka = { version = "0.12.15", features = ["future"] }
 redis = { version = "1.2.1", features = ["tokio-comp", "connection-manager"] }      # 异步 Redis 客户端及连接管理器
 async-trait = "0.1.89"                 # 支持在 trait 中定义和使用 async fn 的宏
+meilisearch-sdk = "0.33.0"
 
 [lib]
 path = "app/lib.rs"
