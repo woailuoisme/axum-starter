@@ -1,0 +1,9 @@
+---
+source: tests/integration/errors.rs
+expression: body
+---
+{
+  "code": 405,
+  "message": "Method Not Allowed",
+  "success": false
+}

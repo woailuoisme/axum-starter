@@ -1,0 +1,19 @@
+---
+source: tests/integration/root.rs
+expression: body
+---
+{
+  "code": 200,
+  "data": {
+    "docs": {
+      "openapi": "/docs/openapi.json",
+      "redoc": "/docs/redoc",
+      "scalar": "/docs/scalar"
+    },
+    "name": "Axum Diesel Starter API",
+    "status": "up",
+    "version": "0.1.0"
+  },
+  "message": "Success",
+  "success": true
+}

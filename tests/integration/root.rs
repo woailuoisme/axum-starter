@@ -18,15 +18,5 @@ async fn test_root_route_success() {
         .await
         .expect("Failed to deserialize response");
 
-    assert_eq!(body["success"], true);
-    assert_eq!(body["code"], 200);
-    assert_eq!(body["message"], "Success");
-
-    let data = &body["data"];
-    assert_eq!(data["name"], "Axum Diesel Starter API");
-    assert_eq!(data["version"], "0.1.0");
-    assert_eq!(data["status"], "up");
-    assert_eq!(data["docs"]["openapi"], "/docs/openapi.json");
-    assert_eq!(data["docs"]["redoc"], "/docs/redoc");
-    assert_eq!(data["docs"]["scalar"], "/docs/scalar");
+    insta::assert_json_snapshot!(body);
 }

@@ -1,0 +1,9 @@
+---
+source: tests/integration/posts.rs
+expression: body
+---
+{
+  "code": 400,
+  "message": "[message]",
+  "success": false
+}

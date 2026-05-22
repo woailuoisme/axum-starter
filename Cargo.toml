@@ -7,6 +7,7 @@ edition = "2021"
 [lints.rust]
 unsafe_code = "forbid"       # 禁止在任何地方使用 unsafe 代码块
 unused_must_use = "deny"     # 必须处理所有带 #[must_use] 标记的返回值（如 Result）
+dead_code = "allow"          # 允许未使用的公共 API（如 output::warn/success 供未来命令使用）
 
 # ── Clippy 静态分析 Lint 配置 ──────────────────────────────────────────────────
 [lints.clippy]
@@ -19,16 +20,18 @@ suspicious  = { level = "deny",  priority = -1 } # 将可疑代码模式提升�
 complexity  = { level = "warn",  priority = -1 } # 检测过于复杂的代码，建议简化
 
 # 以下为针对本项目关闭的具体 Lint 规则
-module_name_repetitions = "allow" # 允许模块名与类型名重复（如 errors::AppError）
-missing_errors_doc      = "allow" # 允许 pub fn 的 doc 注释中省略 # Errors 小节
-missing_panics_doc      = "allow" # 允许 pub fn 的 doc 注释中省略 # Panics 小节
-wildcard_imports        = "allow" # 允许使用通配符导入（如 diesel schema 中常见）
-use_self                = "allow" # 允许不强制要求使用 Self 替代结构体名
-option_if_let_else      = "allow" # 允许使用 if let/else 代替 Option::map_or
-too_many_lines          = "allow" # 允许函数包含较多行数（如集成测试或 CLI 中）
-similar_names           = "allow" # 允许相似的变量名
-format_collect          = "allow" # 允许对 String/format 使用 collect
-needless_pass_by_value  = "allow" # 允许无意义的传值（如 tower-http callback 签名要求）
+module_name_repetitions                = "allow" # 允许模块名与类型名重复（如 errors::AppError）
+missing_errors_doc                     = "allow" # 允许 pub fn 的 doc 注释中省略 # Errors 小节
+missing_panics_doc                     = "allow" # 允许 pub fn 的 doc 注释中省略 # Panics 小节
+wildcard_imports                       = "allow" # 允许使用通配符导入（如 diesel schema 中常见）
+use_self                               = "allow" # 允许不强制要求使用 Self 替代结构体名
+option_if_let_else                     = "allow" # 允许使用 if let/else 代替 Option::map_or
+too_many_lines                         = "allow" # 允许函数包含较多行数（如集成测试或 CLI 中）
+similar_names                          = "allow" # 允许相似的变量名
+format_collect                         = "allow" # 允许对 String/format 使用 collect
+needless_pass_by_value                 = "allow" # 允许无意义的传值（如 tower-http callback 签名要求）
+literal_string_with_formatting_args    = "allow" # indicatif 模板字符串中的 {msg}/{bar} 不是 Rust format 参数
+self_only_used_in_recursion            = "allow" # 递归方法中 &self 仅用于调度，属于正常模式
 
 
 [dependencies]
@@ -54,7 +57,6 @@ serde_json = "1.0.150"                                                  # JSON �
 uuid       = { version = "1.23", features = ["fast-rng", "v4", "serde"] } # v4 随机 UUID，支持序列化
 chrono     = { version = "0.4.44", features = ["serde"] }              # 日期时间类型，支持序列化
 chrono-tz  = "0.10"                                                     # 时区支持
-
 
 # ===== 认证 & 安全 =====
 jsonwebtoken = { version = "10.4", features = ["rust_crypto"] }        # JWT 签发与验证（HS256 / RS256）
@@ -115,7 +117,7 @@ indicatif = "0.18.4"
 moka = { version = "0.12.15", features = ["future"] }
 redis = { version = "1.2.1", features = ["tokio-comp", "connection-manager"] }      # 异步 Redis 客户端及连接管理器
 async-trait = "0.1.89"                 # 支持在 trait 中定义和使用 async fn 的宏
-meilisearch-sdk = "0.33.0"
+meilisearch-sdk = { version = "0.33.0", default-features = false, features = ["reqwest", "tls"] }
 
 [lib]
 path = "app/lib.rs"
@@ -123,3 +125,9 @@ path = "app/lib.rs"
 [[bin]]
 name = "laxum"
 path = "app/main.rs"
+
+[dev-dependencies]
+# ===== 测试数据生成 =====
+fake = { version = "5.1", features = ["derive", "uuid", "chrono"] }    # 生成随机测试数据：邮箱、姓名、UUID 等
+# ===== Snapshot 测试 =====
+insta = { version = "1.47", features = ["json", "redactions"] }         # JSON snapshot 测试：自动比对响应结构，首次运行自动生成快照

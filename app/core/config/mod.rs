@@ -9,6 +9,7 @@ pub use repository::Repository;
 pub use services::ConfigServiceProvider;
 
 /// Returns the static Config structure for backwards compatibility.
-pub async fn config() -> &'static crate::configs::Config {
+#[must_use]
+pub fn config() -> &'static crate::configs::Config {
     crate::configs::config()
 }

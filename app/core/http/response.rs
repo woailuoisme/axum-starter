@@ -30,21 +30,17 @@ impl<T: Serialize> ApiResponse<T> {
     }
 
     pub fn error(code: u16, message: impl Into<String>, errors: Option<serde_json::Value>) -> Self {
-        let mut resp = Self {
+        let exception = crate::configs::config()
+            .app_debug()
+            .then(|| vec![format!("{:?}", std::backtrace::Backtrace::force_capture())]);
+        Self {
             success: false,
             code,
             message: message.into(),
             data: None,
             errors,
-            exception: None,
-        };
-        if crate::configs::config().app_debug() {
-            resp.exception = Some(vec![format!(
-                "{:?}",
-                std::backtrace::Backtrace::force_capture()
-            )]);
+            exception,
         }
-        resp
     }
 }
 

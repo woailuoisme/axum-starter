@@ -1,0 +1,13 @@
+---
+source: tests/integration/auth.rs
+expression: body
+---
+{
+  "code": 422,
+  "errors": {
+    "email": "[errors]"
+  },
+  "exception": "[exception]",
+  "message": "Validation failed",
+  "success": false
+}

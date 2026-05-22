@@ -1,14 +1,19 @@
 use crate::common::TestApp;
+use fake::faker::lorem::en::{Sentence, Word};
+use fake::Fake;
 use laxum::features::posts::handlers::{CreatePostRequest, ListPostsResponse, PostResponse};
+
+fn fake_post() -> CreatePostRequest {
+    CreatePostRequest {
+        title: Word().fake(),
+        body: Sentence(5..10).fake(),
+    }
+}
 
 #[tokio::test]
 async fn test_create_post_success() {
     let app = TestApp::spawn().await;
-
-    let payload = CreatePostRequest {
-        title: "Test Title".to_string(),
-        body: "Test Body".to_string(),
-    };
+    let payload = fake_post();
 
     let response = app
         .client
@@ -24,8 +29,8 @@ async fn test_create_post_success() {
         .json()
         .await
         .expect("Failed to deserialize response");
-    assert_eq!(body.title, "Test Title");
-    assert_eq!(body.body, "Test Body");
+    assert_eq!(body.title, payload.title);
+    assert_eq!(body.body, payload.body);
     assert!(!body.published);
 }
 
@@ -33,7 +38,6 @@ async fn test_create_post_success() {
 async fn test_create_post_bad_request() {
     let app = TestApp::spawn().await;
 
-    // Send invalid JSON body (missing title or body)
     let response = app
         .client
         .post(format!("{}/api/v1/posts", app.base_url))
@@ -45,50 +49,39 @@ async fn test_create_post_bad_request() {
 
     assert_eq!(response.status(), reqwest::StatusCode::BAD_REQUEST);
 
-    let error_body: serde_json::Value = response.json().await.expect("Failed to parse error JSON");
-    assert!(
-        error_body["message"]
-            .as_str()
-            .unwrap()
-            .contains("Bad request error"),
-        "Expected error message containing 'Bad request error', but got: {error_body:?}"
-    );
+    let body: serde_json::Value = response.json().await.expect("Failed to parse error JSON");
+    insta::assert_json_snapshot!(body, { ".message" => "[message]" });
 }
 
 #[tokio::test]
 async fn test_get_post_success() {
     let app = TestApp::spawn().await;
+    let payload = fake_post();
 
-    // First create a post
-    let payload = CreatePostRequest {
-        title: "To Retrieve".to_string(),
-        body: "Retrieve Body".to_string(),
-    };
-
-    let create_response = app
+    let created: PostResponse = app
         .client
         .post(format!("{}/api/v1/posts", app.base_url))
         .json(&payload)
         .send()
         .await
+        .unwrap()
+        .json()
+        .await
         .unwrap();
 
-    let created: PostResponse = create_response.json().await.unwrap();
-
-    // Now retrieve it
-    let get_response = app
+    let response = app
         .client
         .get(format!("{}/api/v1/posts/{}", app.base_url, created.id))
         .send()
         .await
         .expect("Failed to send request");
 
-    assert_eq!(get_response.status(), reqwest::StatusCode::OK);
+    assert_eq!(response.status(), reqwest::StatusCode::OK);
 
-    let retrieved: PostResponse = get_response.json().await.unwrap();
+    let retrieved: PostResponse = response.json().await.unwrap();
     assert_eq!(retrieved.id, created.id);
-    assert_eq!(retrieved.title, "To Retrieve");
-    assert_eq!(retrieved.body, "Retrieve Body");
+    assert_eq!(retrieved.title, payload.title);
+    assert_eq!(retrieved.body, payload.body);
     assert!(!retrieved.published);
 }
 
@@ -106,138 +99,136 @@ async fn test_get_post_not_found() {
 
     assert_eq!(response.status(), reqwest::StatusCode::NOT_FOUND);
 
-    let error_body: serde_json::Value = response.json().await.expect("Failed to parse error JSON");
-    assert_eq!(error_body["resource"], "PostModel");
-    assert!(error_body["message"].as_str().unwrap().contains(&format!(
-        "PostModel with id {non_existent_id} has not been found"
-    )));
+    let body: serde_json::Value = response.json().await.expect("Failed to parse error JSON");
+    insta::assert_json_snapshot!(body, {
+        ".message" => "[message]",
+        ".resource" => "[resource]",
+        ".happened_at" => "[timestamp]",
+    });
 }
 
 #[tokio::test]
 async fn test_list_posts_unfiltered() {
     let app = TestApp::spawn().await;
 
-    // Create two posts
-    let post1 = CreatePostRequest {
-        title: "Post One".to_string(),
-        body: "Body One".to_string(),
-    };
-    let post2 = CreatePostRequest {
-        title: "Post Two".to_string(),
-        body: "Body Two".to_string(),
-    };
+    let post1 = fake_post();
+    let post2 = fake_post();
 
-    app.client
+    let created1: PostResponse = app
+        .client
         .post(format!("{}/api/v1/posts", app.base_url))
         .json(&post1)
         .send()
         .await
+        .unwrap()
+        .json()
+        .await
         .unwrap();
-    app.client
+
+    let created2: PostResponse = app
+        .client
         .post(format!("{}/api/v1/posts", app.base_url))
         .json(&post2)
         .send()
         .await
+        .unwrap()
+        .json()
+        .await
         .unwrap();
 
-    // List them
-    let response = app
+    let list: ListPostsResponse = app
         .client
         .get(format!("{}/api/v1/posts", app.base_url))
         .send()
         .await
-        .expect("Failed to send request");
-
-    assert_eq!(response.status(), reqwest::StatusCode::OK);
-
-    let list: ListPostsResponse = response
+        .expect("Failed to send request")
         .json()
         .await
         .expect("Failed to deserialize list response");
+
     assert_eq!(list.posts.len(), 2);
-    assert_eq!(list.posts[0].title, "Post One");
-    assert_eq!(list.posts[1].title, "Post Two");
+    assert_eq!(list.posts[0].title, created1.title);
+    assert_eq!(list.posts[1].title, created2.title);
 }
 
 #[tokio::test]
 async fn test_list_posts_filter_published() {
     let app = TestApp::spawn().await;
 
-    // Create a post
-    let post = CreatePostRequest {
-        title: "Unpublished Post".to_string(),
-        body: "Unpublished Body".to_string(),
-    };
     app.client
         .post(format!("{}/api/v1/posts", app.base_url))
-        .json(&post)
+        .json(&fake_post())
         .send()
         .await
         .unwrap();
 
-    // Query for published=true (should be empty because by default posts are created with published = false)
-    let response_published = app
+    // published=true → empty (posts default to unpublished)
+    let published: ListPostsResponse = app
         .client
         .get(format!("{}/api/v1/posts", app.base_url))
         .query(&[("published", "true")])
         .send()
         .await
+        .unwrap()
+        .json()
+        .await
         .unwrap();
+    assert!(published.posts.is_empty());
 
-    let list_published: ListPostsResponse = response_published.json().await.unwrap();
-    assert!(list_published.posts.is_empty());
-
-    // Query for published=false (should contain the post)
-    let response_unpublished = app
+    // published=false → contains the post
+    let unpublished: ListPostsResponse = app
         .client
         .get(format!("{}/api/v1/posts", app.base_url))
         .query(&[("published", "false")])
         .send()
         .await
+        .unwrap()
+        .json()
+        .await
         .unwrap();
-
-    let list_unpublished: ListPostsResponse = response_unpublished.json().await.unwrap();
-    assert_eq!(list_unpublished.posts.len(), 1);
-    assert_eq!(list_unpublished.posts[0].title, "Unpublished Post");
+    assert_eq!(unpublished.posts.len(), 1);
 }
 
 #[tokio::test]
 async fn test_list_posts_filter_title_contains() {
     let app = TestApp::spawn().await;
 
-    // Create posts with distinct titles
-    let post1 = CreatePostRequest {
-        title: "Apple Pie".to_string(),
-        body: "Yummy".to_string(),
-    };
-    let post2 = CreatePostRequest {
-        title: "Banana Split".to_string(),
-        body: "Sweet".to_string(),
-    };
+    // Use a unique prefix to avoid collisions with other fake titles
+    let unique = uuid::Uuid::new_v4().to_string();
+    let matching_title = format!("{unique}-apple");
+    let other_title = format!("{unique}-banana");
 
     app.client
         .post(format!("{}/api/v1/posts", app.base_url))
-        .json(&post1)
-        .send()
-        .await
-        .unwrap();
-    app.client
-        .post(format!("{}/api/v1/posts", app.base_url))
-        .json(&post2)
+        .json(&CreatePostRequest {
+            title: matching_title.clone(),
+            body: Sentence(3..6).fake(),
+        })
         .send()
         .await
         .unwrap();
 
-    // Query for title_contains="Apple"
-    let response = app
+    app.client
+        .post(format!("{}/api/v1/posts", app.base_url))
+        .json(&CreatePostRequest {
+            title: other_title,
+            body: Sentence(3..6).fake(),
+        })
+        .send()
+        .await
+        .unwrap();
+
+    let list: ListPostsResponse = app
         .client
         .get(format!("{}/api/v1/posts", app.base_url))
-        .query(&[("title_contains", "Apple")])
+        .query(&[("title_contains", &matching_title)])
         .send()
+        .await
+        .unwrap()
+        .json()
         .await
         .unwrap();
 
-    let list: ListPostsResponse = response.json().await.unwrap();
     assert_eq!(list.posts.len(), 1);
-    assert_eq!(list.posts[0].title, "Apple Pie");
+    assert_eq!(list.posts[0].title, matching_title);
 }

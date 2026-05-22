@@ -1,6 +1,5 @@
 use crate::common::TestApp;
 use reqwest::StatusCode;
-use serde_json::Value;
 
 #[tokio::test]
 async fn test_404_fallback_returns_json() {
@@ -14,8 +13,6 @@ async fn test_404_fallback_returns_json() {
         .expect("Failed to send request");
 
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
-
-    // Check that response is JSON
     assert!(response
         .headers()
         .get("content-type")
@@ -24,17 +21,14 @@ async fn test_404_fallback_returns_json() {
         .unwrap()
         .contains("application/json"));
 
-    let body: Value = response.json().await.expect("Failed to parse JSON");
-    assert_eq!(body["success"], false);
-    assert_eq!(body["code"], 404);
-    assert_eq!(body["message"], "Route not found");
+    let body: serde_json::Value = response.json().await.expect("Failed to parse JSON");
+    insta::assert_json_snapshot!(body);
 }
 
 #[tokio::test]
 async fn test_405_method_not_allowed_returns_json() {
     let app = TestApp::spawn().await;
 
-    // Send POST request to a GET-only route (like /health/ready)
     let response = app
         .client
         .post(format!("{}/health/ready", app.base_url))
@@ -43,8 +37,6 @@ async fn test_405_method_not_allowed_returns_json() {
         .expect("Failed to send request");
 
     assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
-
-    // Check that response is JSON
     assert!(response
         .headers()
         .get("content-type")
@@ -53,14 +45,8 @@ async fn test_405_method_not_allowed_returns_json() {
         .unwrap()
         .contains("application/json"));
 
-    let body: Value = response.json().await.expect("Failed to parse JSON");
-    assert_eq!(body["success"], false);
-    assert_eq!(body["code"], 405);
-    assert!(body["message"]
-        .as_str()
-        .unwrap()
-        .to_lowercase()
-        .contains("method not allowed"));
+    let body: serde_json::Value = response.json().await.expect("Failed to parse JSON");
+    insta::assert_json_snapshot!(body);
 }
 
 #[tokio::test]
@@ -75,8 +61,6 @@ async fn test_panic_handling_returns_json() {
         .expect("Failed to send request");
 
     assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
-
-    // Check that response is JSON
     assert!(response
         .headers()
         .get("content-type")
@@ -85,8 +69,6 @@ async fn test_panic_handling_returns_json() {
         .unwrap()
         .contains("application/json"));
 
-    let body: Value = response.json().await.expect("Failed to parse JSON");
-    assert_eq!(body["success"], false);
-    assert_eq!(body["code"], 500);
-    assert_eq!(body["message"], "intentional panic");
+    let body: serde_json::Value = response.json().await.expect("Failed to parse JSON");
+    insta::assert_json_snapshot!(body);
 }

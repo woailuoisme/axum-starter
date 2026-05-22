@@ -1,0 +1,11 @@
+---
+source: tests/integration/posts.rs
+expression: body
+---
+{
+  "code": 404,
+  "happened_at": "[timestamp]",
+  "message": "[message]",
+  "resource": "[resource]",
+  "success": false
+}

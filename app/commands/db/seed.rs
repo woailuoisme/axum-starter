@@ -1,62 +1,82 @@
+use crate::commands::output::{self, TaskStatus};
 use crate::core::database::Database;
 use crate::core::hash::Hash;
 use crate::features::auth::repo::{create_user, find_user_by_email};
 use crate::features::posts::repository::{get_all, insert, NewPostDb, PostsFilter};
+use clap::Args;
 
 const ADMIN_EMAIL: &str = "admin@example.com";
 const ADMIN_PASSWORD: &str = "password";
 
-pub async fn handle() {
-    let pool = Database::connection();
-
-    println!("Seeding database...");
-    seed_admin_user(&pool).await;
-    seed_posts(&pool).await;
-    println!("Database seeding completed successfully!");
+#[derive(Args, Debug, Clone, Default)]
+pub struct SeedCommand {
+    /// Re-seed even if records already exist
+    #[arg(long, short)]
+    pub force: bool,
 }
 
-async fn seed_admin_user(pool: &crate::core::http::state::DbPool) {
+pub async fn handle(command: SeedCommand) {
+    let pool = Database::connection();
+
+    seed_admin_user(&pool, command.force).await;
+    seed_posts(&pool, command.force).await;
+
+    output::newline();
+    output::info("Database seeding completed.");
+    output::newline();
+}
+
+async fn seed_admin_user(pool: &crate::core::http::state::DbPool, force: bool) {
+    let pb = output::spinner("Seeding admin user...");
+
     match find_user_by_email(pool, ADMIN_EMAIL).await {
-        Ok(Some(_)) => {
-            println!("Admin user already exists. Skipping user seeding.");
+        Ok(Some(_)) if !force => {
+            pb.finish_and_clear();
+            output::task("Admin user", TaskStatus::Skipped);
+            output::line(&format!(
+                "'{ADMIN_EMAIL}' already exists — use --force to re-seed"
+            ));
         },
-        Ok(None) => {
+        Ok(_) => {
             let hashed = Hash::make(ADMIN_PASSWORD).expect("Password hashing failed");
             match create_user(pool, ADMIN_EMAIL, &hashed).await {
                 Ok(_) => {
-                    println!(
-                        "Admin user ('{ADMIN_EMAIL}' / '{ADMIN_PASSWORD}') created successfully!"
-                    );
+                    pb.finish_and_clear();
+                    output::task("Admin user", TaskStatus::Done);
+                    output::line(&format!("{ADMIN_EMAIL}  /  {ADMIN_PASSWORD}"));
                 },
                 Err(err) => {
-                    eprintln!("Failed to create admin user: {err:?}");
+                    pb.finish_and_clear();
+                    output::task("Admin user", TaskStatus::Failed);
+                    output::error(&format!("{err:?}"));
                     std::process::exit(1);
                 },
             }
         },
         Err(err) => {
-            eprintln!("Error checking for admin user: {err:?}");
+            pb.finish_and_clear();
+            output::task("Admin user", TaskStatus::Failed);
+            output::error(&format!("{err:?}"));
             std::process::exit(1);
         },
     }
 }
 
-async fn seed_posts(pool: &crate::core::http::state::DbPool) {
+async fn seed_posts(pool: &crate::core::http::state::DbPool, force: bool) {
     let filter = PostsFilter {
         published: None,
         title_contains: None,
     };
 
     match get_all(pool, filter).await {
-        Ok(posts) if posts.is_empty() => {
-            insert_default_posts(pool).await;
-            println!("Posts seeded successfully!");
+        Ok(posts) if !posts.is_empty() && !force => {
+            output::task("Posts", TaskStatus::Skipped);
+            output::line("Records already exist — use --force to re-seed");
         },
-        Ok(_) => {
-            println!("Posts already exist in the database. Skipping post seeding.");
-        },
+        Ok(_) => insert_default_posts(pool).await,
         Err(err) => {
-            eprintln!("Error querying posts: {err:?}");
+            output::task("Posts", TaskStatus::Failed);
+            output::error(&format!("{err:?}"));
             std::process::exit(1);
         },
     }
@@ -78,10 +98,19 @@ async fn insert_default_posts(pool: &crate::core::http::state::DbPool) {
         },
     ];
 
+    let pb = output::progress_bar(posts.len() as u64, "Seeding posts");
+
     for post in posts {
+        let title = post.title.clone();
         if let Err(err) = insert(pool, post).await {
-            eprintln!("Failed to insert post: {err:?}");
+            pb.finish_and_clear();
+            output::task(&format!("Post: {title}"), TaskStatus::Failed);
+            output::error(&format!("{err:?}"));
             std::process::exit(1);
         }
+        pb.inc(1);
     }
+
+    pb.finish_and_clear();
+    output::task("Posts", TaskStatus::Done);
 }

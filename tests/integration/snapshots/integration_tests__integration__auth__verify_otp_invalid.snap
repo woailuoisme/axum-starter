@@ -1,0 +1,9 @@
+---
+source: tests/integration/auth.rs
+expression: body
+---
+{
+  "code": 400,
+  "message": "Invalid OTP",
+  "success": false
+}

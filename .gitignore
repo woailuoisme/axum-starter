@@ -9,3 +9,6 @@ specs
 
 db.sqlite
 storage/logs
+
+# insta snapshot review files (temporary, not for commit)
+**/*.snap.new

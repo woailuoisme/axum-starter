@@ -1,0 +1,9 @@
+---
+source: tests/integration/errors.rs
+expression: body
+---
+{
+  "code": 500,
+  "message": "intentional panic",
+  "success": false
+}

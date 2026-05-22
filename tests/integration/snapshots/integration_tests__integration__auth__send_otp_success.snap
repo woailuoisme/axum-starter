@@ -1,0 +1,12 @@
+---
+source: tests/integration/auth.rs
+expression: body
+---
+{
+  "code": 200,
+  "data": {
+    "message": "OTP sent successfully"
+  },
+  "message": "Success",
+  "success": true
+}

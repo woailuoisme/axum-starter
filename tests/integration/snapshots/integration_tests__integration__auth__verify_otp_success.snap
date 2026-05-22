@@ -1,0 +1,17 @@
+---
+source: tests/integration/auth.rs
+expression: body
+---
+{
+  "code": 200,
+  "data": {
+    "token": "[token]",
+    "user": {
+      "created_at": "[timestamp]",
+      "email": "[email]",
+      "id": "[id]"
+    }
+  },
+  "message": "Success",
+  "success": true
+}

@@ -54,17 +54,22 @@ where
 
         // 4. Validate fields
         payload.validate().map_err(|e| {
-            let mut errors = serde_json::Map::new();
-            for (field, field_errors) in e.field_errors() {
-                let messages: Vec<serde_json::Value> = field_errors
-                    .iter()
-                    .map(|fe| {
-                        let msg = fe.message.as_deref().unwrap_or("The field is invalid.");
-                        serde_json::json!(msg)
-                    })
-                    .collect();
-                errors.insert(field.to_string(), serde_json::json!(messages));
-            }
+            let errors = e
+                .field_errors()
+                .into_iter()
+                .map(|(field, field_errors)| {
+                    let messages: Vec<String> = field_errors
+                        .iter()
+                        .map(|fe| {
+                            fe.message
+                                .as_deref()
+                                .unwrap_or("The field is invalid.")
+                                .to_string()
+                        })
+                        .collect();
+                    (field.to_string(), serde_json::json!(messages))
+                })
+                .collect();
             AppError::ValidationError(errors)
         })?;
 
