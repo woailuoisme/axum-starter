@@ -2,7 +2,6 @@
 name = "laxum"
 env = "local"
 debug = true
-key = ""
 url = "http://localhost:8000"
 timezone = "UTC"
 datetime_format = "%Y-%m-%dT%H:%M:%S%.6f%:z"

@@ -134,7 +134,7 @@ impl Config {
             let jwt_sec = self.jwt_secret();
             if jwt_sec.len() < 32 {
                 return Err(ConfigError::Message(
-                    format!("JWT/APP secret key must be at least 32 characters in production, but is only {} characters long", jwt_sec.len())
+                    format!("JWT secret key must be at least 32 characters in production, but is only {} characters long", jwt_sec.len())
                 ));
             }
         }
@@ -180,12 +180,10 @@ impl Config {
 
     #[must_use]
     pub fn jwt_secret(&self) -> &str {
-        if !self.auth.jwt.secret.is_empty() {
-            &self.auth.jwt.secret
-        } else if !self.app.key.is_empty() {
-            &self.app.key
-        } else {
+        if self.auth.jwt.secret.is_empty() {
             "secret"
+        } else {
+            &self.auth.jwt.secret
         }
     }
 
@@ -433,7 +431,7 @@ mod tests {
         let result = Config::load_from_dir_options(&temp_dir, false);
         assert!(result.is_err());
         let err_msg = result.unwrap_err().to_string();
-        assert!(err_msg.contains("JWT/APP secret key must be at least 32 characters in production"));
+        assert!(err_msg.contains("JWT secret key must be at least 32 characters in production"));
 
         fs::remove_dir_all(temp_dir).unwrap();
     }

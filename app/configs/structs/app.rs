@@ -9,7 +9,6 @@ pub struct AppConfig {
     pub name: String,
     pub env: String,
     pub debug: bool,
-    pub key: String,
     #[validate(url)]
     pub url: String,
     #[validate(nested)]
@@ -24,7 +23,6 @@ impl Default for AppConfig {
             name: "laxum".to_string(),
             env: "local".to_string(),
             debug: true,
-            key: String::new(),
             url: "http://localhost:8000".to_string(),
             server: ServerConfig::default(),
             timezone: "UTC".to_string(),
@@ -46,7 +44,6 @@ impl AppConfig {
         apply_env(&mut self.name, &["APP_NAME"]);
         apply_env(&mut self.env, &["APP_ENV"]);
         apply_bool(&mut self.debug, &["APP_DEBUG"]);
-        apply_env(&mut self.key, &["APP_KEY"]);
         apply_env(&mut self.url, &["APP_URL"]);
         apply_env(&mut self.server.host, &["APP_HOST", "SERVER_HOST", "HOST"]);
         apply_env(&mut self.server.port, &["APP_PORT", "SERVER_PORT", "PORT"]);
