@@ -5,6 +5,36 @@ use diesel_migrations::{embed_migrations, EmbeddedMigrations, MigrationHarness};
 
 pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!("databases/migrations");
 
+/// Generic high-availability retry helper with exponential backoff
+pub async fn retry_with_backoff<F, T, E, Fut>(mut action: F, max_attempts: usize) -> Result<T, E>
+where
+    F: FnMut() -> Fut,
+    Fut: std::future::Future<Output = Result<T, E>>,
+    E: std::fmt::Debug,
+{
+    let mut attempt = 1;
+    loop {
+        match action().await {
+            Ok(val) => return Ok(val),
+            Err(err) => {
+                if attempt >= max_attempts {
+                    return Err(err);
+                }
+                let backoff_ms = 100 * (1 << attempt); // 200ms, 400ms, 800ms
+                tracing::warn!(
+                    "Database operation failed: {:?}. Retrying in {}ms (attempt {}/{})",
+                    err,
+                    backoff_ms,
+                    attempt,
+                    max_attempts
+                );
+                tokio::time::sleep(std::time::Duration::from_millis(backoff_ms)).await;
+                attempt += 1;
+            },
+        }
+    }
+}
+
 /// Creates the `DbPool` based on the database URL connection protocol.
 pub fn create_pool(db_url: &str) -> DbPool {
     if db_url.starts_with("postgres://") || db_url.starts_with("postgresql://") {

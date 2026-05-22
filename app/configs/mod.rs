@@ -1,6 +1,6 @@
 use ::config::{Config as RawConfig, ConfigError, File};
 use dotenvy::dotenv;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::env;
 use std::path::Path;
 use std::sync::OnceLock;
@@ -10,7 +10,6 @@ const CONFIG_FILES: &[&str] = &[
     "auth",
     "hashing",
     "database",
-    "redis",
     "mail",
     "cache",
     "queue",
@@ -21,13 +20,13 @@ const CONFIG_FILES: &[&str] = &[
 
 static CONFIG: OnceLock<Config> = OnceLock::new();
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct Config {
     pub app: AppConfig,
     pub auth: AuthConfig,
     pub hashing: HashingConfig,
     pub database: DatabaseConfig,
-    pub redis: RedisConfig,
     pub mail: MailConfig,
     pub cache: CacheConfig,
     pub queue: QueueConfig,
@@ -36,7 +35,8 @@ pub struct Config {
     pub logging: LoggingConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct AppConfig {
     pub name: String,
     pub env: String,
@@ -46,20 +46,23 @@ pub struct AppConfig {
     pub server: ServerConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct ServerConfig {
     pub host: String,
     pub port: u16,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct AuthConfig {
     pub guard: String,
     pub password_reset_expire_minutes: u32,
     pub jwt: JwtConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct JwtConfig {
     pub secret: String,
     pub ttl_minutes: u32,
@@ -67,33 +70,59 @@ pub struct JwtConfig {
     pub algorithm: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct HashingConfig {
     pub driver: String,
     pub argon2: Argon2Config,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct Argon2Config {
     pub memory_cost: u32,
     pub time_cost: u32,
     pub parallelism: u32,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(default)]
 pub struct DatabaseConfig {
     pub connection: String,
     pub url: String,
     pub sqlite: SqliteConfig,
     pub pgsql: PgsqlConfig,
+    pub redis: DatabaseRedisConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+impl Default for DatabaseConfig {
+    fn default() -> Self {
+        Self {
+            connection: "sqlite".to_string(),
+            url: String::new(),
+            sqlite: SqliteConfig::default(),
+            pgsql: PgsqlConfig::default(),
+            redis: DatabaseRedisConfig::default(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(default)]
 pub struct SqliteConfig {
     pub database: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+impl Default for SqliteConfig {
+    fn default() -> Self {
+        Self {
+            database: "db.sqlite".to_string(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(default)]
 pub struct PgsqlConfig {
     pub host: String,
     pub port: u16,
@@ -102,17 +131,36 @@ pub struct PgsqlConfig {
     pub password: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
-pub struct RedisConfig {
-    pub client: String,
-    pub url: String,
-    pub host: String,
-    pub password: String,
-    pub port: u16,
-    pub database: u32,
+impl Default for PgsqlConfig {
+    fn default() -> Self {
+        Self {
+            host: "127.0.0.1".to_string(),
+            port: 5432,
+            database: "postgres".to_string(),
+            username: "postgres".to_string(),
+            password: String::new(),
+        }
+    }
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(default)]
+pub struct DatabaseRedisConfig {
+    pub default: String,
+    pub cache: String,
+}
+
+impl Default for DatabaseRedisConfig {
+    fn default() -> Self {
+        Self {
+            default: "redis://127.0.0.1:6379/0".to_string(),
+            cache: "redis://127.0.0.1:6379/1".to_string(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct MailConfig {
     pub mailer: String,
     pub host: String,
@@ -124,48 +172,56 @@ pub struct MailConfig {
     pub from_name: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct CacheConfig {
     pub default: String,
     pub prefix: String,
     pub stores: CacheStoresConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct CacheStoresConfig {
     pub array: CacheStoreConfig,
     pub redis: RedisCacheStoreConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct CacheStoreConfig {
     pub driver: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct RedisCacheStoreConfig {
     pub driver: String,
     pub connection: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct QueueConfig {
     pub default: String,
     pub connections: QueueConnectionsConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct QueueConnectionsConfig {
     pub sync: QueueConnectionConfig,
     pub redis: RedisQueueConnectionConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct QueueConnectionConfig {
     pub driver: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct RedisQueueConnectionConfig {
     pub driver: String,
     pub connection: String,
@@ -173,33 +229,38 @@ pub struct RedisQueueConnectionConfig {
     pub retry_after: u32,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct FilesystemsConfig {
     pub default: String,
     pub disks: FilesystemDisksConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct FilesystemDisksConfig {
     pub local: LocalDiskConfig,
     pub public: PublicDiskConfig,
     pub s3: S3DiskConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct LocalDiskConfig {
     pub driver: String,
     pub root: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct PublicDiskConfig {
     pub driver: String,
     pub root: String,
     pub url: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct S3DiskConfig {
     pub driver: String,
     pub key: String,
@@ -209,43 +270,50 @@ pub struct S3DiskConfig {
     pub endpoint: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct ServicesConfig {
     pub resend: ResendServiceConfig,
     pub s3: S3ServiceConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct ResendServiceConfig {
     pub key: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct S3ServiceConfig {
     pub endpoint: String,
     pub region: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct LoggingConfig {
     pub default: String,
     pub level: String,
     pub channels: LoggingChannelsConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct LoggingChannelsConfig {
     pub stack: StackLogChannelConfig,
     pub stderr: LogChannelConfig,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct StackLogChannelConfig {
     pub driver: String,
     pub channels: Vec<String>,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[serde(default)]
 pub struct LogChannelConfig {
     pub driver: String,
 }
@@ -373,11 +441,11 @@ impl Config {
         apply_string(&mut self.database.pgsql.username, &["DB_USERNAME"]);
         apply_string(&mut self.database.pgsql.password, &["DB_PASSWORD"]);
 
-        apply_string(&mut self.redis.url, &["REDIS_URL"]);
-        apply_string(&mut self.redis.host, &["REDIS_HOST"]);
-        apply_string(&mut self.redis.password, &["REDIS_PASSWORD"]);
-        apply_u16(&mut self.redis.port, &["REDIS_PORT"]);
-        apply_u32(&mut self.redis.database, &["REDIS_DB", "REDIS_DATABASE"]);
+        apply_string(
+            &mut self.database.redis.default,
+            &["REDIS_URL", "REDIS_DEFAULT_URL"],
+        );
+        apply_string(&mut self.database.redis.cache, &["REDIS_CACHE_URL"]);
 
         apply_string(&mut self.mail.mailer, &["MAIL_MAILER"]);
         apply_string(&mut self.mail.host, &["MAIL_HOST", "SMTP_HOST"]);

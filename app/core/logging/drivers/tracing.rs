@@ -1,3 +1,4 @@
+use crate::core::logging::contracts::LoggingBootstrapper;
 use tracing_subscriber::prelude::*;
 
 pub struct TracingLogging {
@@ -16,19 +17,26 @@ impl TracingLogging {
     }
 }
 
-impl super::contracts::LoggingBootstrapper for TracingLogging {
+impl LoggingBootstrapper for TracingLogging {
     fn init(&self) {
+        // Redirect standard log crate output to tracing subscriber
+        let _ = tracing_log::LogTracer::init();
+
         let filter = tracing_subscriber::EnvFilter::try_new(&self.filter)
             .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("laxum=debug"));
+
+        let error_layer = tracing_error::ErrorLayer::default();
 
         if self.json {
             tracing_subscriber::registry()
                 .with(filter)
+                .with(error_layer)
                 .with(tracing_subscriber::fmt::layer().json())
                 .init();
         } else {
             tracing_subscriber::registry()
                 .with(filter)
+                .with(error_layer)
                 .with(tracing_subscriber::fmt::layer())
                 .init();
         }

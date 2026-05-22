@@ -36,9 +36,10 @@ needless_pass_by_value  = "allow" # 允许无意义的传值（如 tower-http ca
 axum        = { version = "0.8.9", features = ["macros", "http2", "multipart"] }         # 异步 HTTP 路由与请求处理
 axum-extra  = { version = "0.12.6", features = ["typed-header", "cookie"] }                       # Axum 提取器扩展：包含 TypedHeader 和 Cookie 支持
 axum-macros = "0.5"                                                     # #[debug_handler] 等调试宏，辅助 handler 签名检查
+tower = "0.5.3"
 tower-http  = { version = "0.6", features = ["trace", "cors", "compression-full", "request-id", "catch-panic", "propagate-header"] } # HTTP 中间件：CORS / 链路追踪 / 响应压缩 / 请求 ID
+tower_governor = "0.8.0"
 reqwest     = { version = "0.13", features = ["json", "rustls"], default-features = false }    # HTTP 客户端，rustls 避免依赖 OpenSSL
-
 # ===== 异步运行时 =====
 tokio = { version = "1.52.3", features = ["sync", "macros", "rt-multi-thread"] } # 多线程异步运行时
 
@@ -49,7 +50,7 @@ deadpool-diesel   = { version = "0.6.1", features = ["postgres", "sqlite"] }    
 
 # ===== 序列化 =====
 serde      = { version = "1.0.228", features = ["derive"] }            # Serialize / Deserialize derive 宏
-serde_json = "1.0.149"                                                  # JSON 编解码
+serde_json = "1.0.150"                                                  # JSON 编解码
 uuid       = { version = "1.23", features = ["fast-rng", "v4", "serde"] } # v4 随机 UUID，支持序列化
 chrono     = { version = "0.4.44", features = ["serde"] }              # 日期时间类型，支持序列化
 
@@ -71,7 +72,10 @@ validator = { version = "0.20", features = ["derive"] }                 # 字段
 
 # ===== 日志 & 追踪 =====
 tracing            = "0.1.44"                                           # 结构化日志门面（Facade）
+tracing-error = "0.2.1"
+tracing-log = "0.2.0"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] } # 日志订阅实现：env-filter 按级别过滤，json 用于生产环境结构化输出
+log = "0.4.29"
 
 # ===== 配置 =====
 dotenvy = "0.15.7"                                                      # 从 .env 文件加载环境变量
@@ -94,15 +98,18 @@ rust_xlsxwriter = "0.95.0"                                                # Exce
 rust-s3 = { version = "0.37.2", default-features = false, features = ["tokio-rustls-tls"] } # S3 兼容对象存储客户端 (支持 Garage, Cloudflare R2 等)
 
 # ===== 后台任务 & 队列 =====
-apalis          = "1.0.0-rc.8"   # 后台任务核心框架
+apalis          = "1.0.0-rc.9"   # 后台任务核心框架
 apalis-cron     = "1.0.0-rc.8"   # 定时任务 (Cron) 触发支持
 apalis-redis    = "1.0.0-rc.8"   # Redis 任务队列后端，提供持久化与极速处理支持
 apalis-board    = { version = "1.0.0-rc.8", features = ["axum"] }                   # 后台任务可视化控制台/API 支持
 
 # ===== CLI & 命令行 =====
 clap = { version = "4.6.1", features = ["derive"] }                                 # 命令行参数解析宏支持
+colored = "3.1.1"
+indicatif = "0.18.4"
 
 # ===== 缓存 & 异步扩展 =====
+cached = "1.0.0"
 redis = { version = "1.2.1", features = ["tokio-comp", "connection-manager"] }      # 异步 Redis 客户端及连接管理器
 async-trait = "0.1.89"                 # 支持在 trait 中定义和使用 async fn 的宏
 

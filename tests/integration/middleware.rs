@@ -1,6 +1,4 @@
-mod common;
-
-use common::TestApp;
+use crate::common::TestApp;
 use reqwest::header::{ACCEPT_ENCODING, ACCESS_CONTROL_ALLOW_ORIGIN, CONTENT_ENCODING, ORIGIN};
 use reqwest::StatusCode;
 

@@ -1,6 +1,4 @@
-mod common;
-
-use common::TestApp;
+use crate::common::TestApp;
 use laxum::features::posts::handlers::{CreatePostRequest, ListPostsResponse, PostResponse};
 
 #[tokio::test]

@@ -1,6 +1,4 @@
-mod common;
-
-use common::TestApp;
+use crate::common::TestApp;
 use laxum::core::database::connection::create_pool;
 use laxum::features::auth::dto::request::{
     LoginPayload, SendOtpPayload, UpdateProfilePayload, VerifyOtpPayload,

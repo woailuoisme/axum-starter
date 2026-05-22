@@ -1,40 +1,29 @@
 use crate::core::exceptions::AppError;
-use crate::core::http::state::DbPool;
 
-pub struct ConfiguredDatabase {
-    url: String,
-}
+/// `DatabaseServiceProvider` initializes and prepares database connections
+pub struct DatabaseServiceProvider;
 
-impl ConfiguredDatabase {
-    #[must_use]
-    pub fn from_config() -> Self {
-        Self {
-            url: crate::configs::config().db_url(),
+impl DatabaseServiceProvider {
+    /// Boot the database services and verify health of the default connection
+    pub async fn boot() -> Result<(), AppError> {
+        let default_conn = crate::core::database::manager::manager().connection(None)?;
+        if let Err(e) = default_conn.ping().await {
+            tracing::warn!("Database connection ping failed during boot: {:?}", e);
         }
-    }
-}
-
-impl super::contracts::DatabaseManager for ConfiguredDatabase {
-    fn connection(&self) -> DbPool {
-        crate::core::database::connection::create_pool(&self.url)
-    }
-
-    async fn migrate(&self, pool: &DbPool) -> Result<(), AppError> {
-        crate::core::database::connection::run_migrations(pool).await
+        Ok(())
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::core::database::contracts::DatabaseManager;
+    use crate::core::database::manager::manager;
+    use crate::core::http::state::DbPool;
 
     #[test]
-    fn creates_configured_database_service() {
-        let database = ConfiguredDatabase {
-            url: "sqlite://db.sqlite".to_string(),
-        };
-
-        assert!(matches!(database.connection(), DbPool::Sqlite(_)));
+    fn resolves_sqlite_connection_by_name() {
+        let conn = manager().connection(Some("sqlite"));
+        assert!(conn.is_ok());
+        let conn = conn.unwrap();
+        assert!(matches!(conn.pool(), DbPool::Sqlite(_)));
     }
 }
