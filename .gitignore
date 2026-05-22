@@ -12,3 +12,4 @@ storage/logs
 
 # insta snapshot review files (temporary, not for commit)
 **/*.snap.new
+secrets.ini

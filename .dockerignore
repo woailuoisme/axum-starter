@@ -44,3 +44,4 @@ storage/logs
 **/npm-debug.log
 LICENSE
 README.md
+secrets.ini

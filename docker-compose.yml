@@ -1,11 +1,12 @@
 services:
   server:
+    image: laxum:latest
     build:
       context: .
-      target: final
       args:
         RUST_VERSION: "1.95"
         APP_NAME: laxum
+    container_name: laxum
     environment:
       - APP_ENV=production
       - APP_HOST=0.0.0.0
