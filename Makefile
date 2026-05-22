@@ -37,6 +37,11 @@ test: ## Run tests (uses cargo-nextest if available)
 		$(CARGO) test; \
 	fi
 
+.PHONY: test-update
+test-update: ## Run tests and automatically update insta snapshots
+	INSTA_UPDATE=always $(MAKE) test
+
+
 .PHONY: fmt
 fmt: ## Format source code using rustfmt
 	$(CARGO) fmt --all
