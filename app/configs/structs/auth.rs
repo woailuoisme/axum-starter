@@ -1,14 +1,17 @@
+use crate::configs::apply_env;
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct AuthConfig {
     pub guard: String,
     pub password_reset_expire_minutes: u32,
+    #[validate(nested)]
     pub jwt: JwtConfig,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct JwtConfig {
     pub secret: String,
@@ -19,9 +22,9 @@ pub struct JwtConfig {
 
 impl AuthConfig {
     pub fn apply_env_overrides(&mut self) {
-        super::super::apply_string(&mut self.jwt.secret, &["JWT_SECRET"]);
-        super::super::apply_u32(&mut self.jwt.ttl_minutes, &["JWT_TTL", "JWT_TTL_MINUTES"]);
-        super::super::apply_u32(
+        apply_env(&mut self.jwt.secret, &["JWT_SECRET"]);
+        apply_env(&mut self.jwt.ttl_minutes, &["JWT_TTL", "JWT_TTL_MINUTES"]);
+        apply_env(
             &mut self.jwt.refresh_ttl_minutes,
             &["JWT_REFRESH_TTL", "JWT_REFRESH_TTL_MINUTES"],
         );

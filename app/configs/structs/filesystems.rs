@@ -1,30 +1,38 @@
+use crate::configs::apply_env;
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct FilesystemsConfig {
     pub default: String,
+    #[validate(nested)]
     pub disks: FilesystemDisksConfig,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct FilesystemDisksConfig {
+    #[validate(nested)]
     pub local: LocalDiskConfig,
+    #[validate(nested)]
     pub public: PublicDiskConfig,
+    #[validate(nested)]
     pub s3: S3DiskConfig,
+    #[validate(nested)]
     pub r2: R2DiskConfig,
+    #[validate(nested)]
     pub garage: GarageDiskConfig,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct LocalDiskConfig {
     pub driver: String,
     pub root: String,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct PublicDiskConfig {
     pub driver: String,
@@ -32,7 +40,7 @@ pub struct PublicDiskConfig {
     pub url: String,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct S3DiskConfig {
     pub driver: String,
@@ -44,7 +52,7 @@ pub struct S3DiskConfig {
     pub url: Option<String>,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct R2DiskConfig {
     pub driver: String,
@@ -55,7 +63,7 @@ pub struct R2DiskConfig {
     pub url: Option<String>,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct GarageDiskConfig {
     pub driver: String,
@@ -67,25 +75,25 @@ pub struct GarageDiskConfig {
 
 impl FilesystemsConfig {
     pub fn apply_env_overrides(&mut self) {
-        super::super::apply_string(&mut self.default, &["FILESYSTEM_DISK"]);
+        apply_env(&mut self.default, &["FILESYSTEM_DISK"]);
 
         // S3
-        super::super::apply_string(&mut self.disks.s3.key, &["AWS_ACCESS_KEY_ID"]);
-        super::super::apply_string(&mut self.disks.s3.secret, &["AWS_SECRET_ACCESS_KEY"]);
-        super::super::apply_string(&mut self.disks.s3.region, &["AWS_DEFAULT_REGION"]);
-        super::super::apply_string(&mut self.disks.s3.bucket, &["AWS_BUCKET"]);
-        super::super::apply_string(&mut self.disks.s3.endpoint, &["AWS_ENDPOINT"]);
+        apply_env(&mut self.disks.s3.key, &["AWS_ACCESS_KEY_ID"]);
+        apply_env(&mut self.disks.s3.secret, &["AWS_SECRET_ACCESS_KEY"]);
+        apply_env(&mut self.disks.s3.region, &["AWS_DEFAULT_REGION"]);
+        apply_env(&mut self.disks.s3.bucket, &["AWS_BUCKET"]);
+        apply_env(&mut self.disks.s3.endpoint, &["AWS_ENDPOINT"]);
 
         // R2
-        super::super::apply_string(&mut self.disks.r2.key, &["R2_ACCESS_KEY_ID"]);
-        super::super::apply_string(&mut self.disks.r2.secret, &["R2_SECRET_ACCESS_KEY"]);
-        super::super::apply_string(&mut self.disks.r2.account_id, &["R2_ACCOUNT_ID"]);
-        super::super::apply_string(&mut self.disks.r2.bucket, &["R2_BUCKET"]);
+        apply_env(&mut self.disks.r2.key, &["R2_ACCESS_KEY_ID"]);
+        apply_env(&mut self.disks.r2.secret, &["R2_SECRET_ACCESS_KEY"]);
+        apply_env(&mut self.disks.r2.account_id, &["R2_ACCOUNT_ID"]);
+        apply_env(&mut self.disks.r2.bucket, &["R2_BUCKET"]);
 
         // Garage
-        super::super::apply_string(&mut self.disks.garage.key, &["GARAGE_ACCESS_KEY_ID"]);
-        super::super::apply_string(&mut self.disks.garage.secret, &["GARAGE_SECRET_ACCESS_KEY"]);
-        super::super::apply_string(&mut self.disks.garage.endpoint, &["GARAGE_ENDPOINT"]);
-        super::super::apply_string(&mut self.disks.garage.bucket, &["GARAGE_BUCKET"]);
+        apply_env(&mut self.disks.garage.key, &["GARAGE_ACCESS_KEY_ID"]);
+        apply_env(&mut self.disks.garage.secret, &["GARAGE_SECRET_ACCESS_KEY"]);
+        apply_env(&mut self.disks.garage.endpoint, &["GARAGE_ENDPOINT"]);
+        apply_env(&mut self.disks.garage.bucket, &["GARAGE_BUCKET"]);
     }
 }

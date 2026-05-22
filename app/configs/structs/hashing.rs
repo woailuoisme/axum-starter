@@ -1,14 +1,17 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct HashingConfig {
     pub driver: String,
+    #[validate(nested)]
     pub argon2: Argon2Config,
+    #[validate(nested)]
     pub bcrypt: BcryptConfig,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct Argon2Config {
     pub memory_cost: u32,
@@ -17,10 +20,11 @@ pub struct Argon2Config {
 }
 
 /// bcrypt driver configuration — mirrors Laravel's `config/hashing.php` bcrypt section.
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Validate)]
 #[serde(default)]
 pub struct BcryptConfig {
     /// Cost factor (4–31). Laravel default is 12.
+    #[validate(range(min = 4, max = 31))]
     pub cost: u32,
 }
 

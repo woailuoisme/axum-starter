@@ -1,8 +1,8 @@
 // app/features/auth/repo/mod.rs
-use crate::core::database::schema::{otps, users};
-use crate::core::database::types::CustomUuid;
 use crate::core::exceptions::InfraError;
 use crate::core::http::state::DbPool;
+use crate::database::schema::{otps, users};
+use crate::database::types::CustomUuid;
 use crate::features::auth::models::User;
 use chrono::NaiveDateTime;
 use diesel::{

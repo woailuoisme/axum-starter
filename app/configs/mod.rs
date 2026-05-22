@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::env;
 use std::path::Path;
 use std::sync::OnceLock;
+use validator::Validate;
 
 pub mod structs;
 
@@ -34,18 +35,28 @@ const CONFIG_FILES: &[&str] = &[
 
 static CONFIG: OnceLock<Config> = OnceLock::new();
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct Config {
+    #[validate(nested)]
     pub app: AppConfig,
+    #[validate(nested)]
     pub auth: AuthConfig,
+    #[validate(nested)]
     pub hashing: HashingConfig,
+    #[validate(nested)]
     pub database: DatabaseConfig,
+    #[validate(nested)]
     pub mail: MailConfig,
+    #[validate(nested)]
     pub cache: CacheConfig,
+    #[validate(nested)]
     pub queue: QueueConfig,
+    #[validate(nested)]
     pub filesystems: FilesystemsConfig,
+    #[validate(nested)]
     pub services: ServicesConfig,
+    #[validate(nested)]
     pub logging: LoggingConfig,
 }
 
@@ -56,14 +67,79 @@ impl Config {
     }
 
     pub fn load_from_dir(path: &Path) -> Result<Self, ConfigError> {
+        Self::load_from_dir_options(path, true)
+    }
+
+    pub fn load_from_dir_options(path: &Path, apply_env: bool) -> Result<Self, ConfigError> {
         let mut builder = RawConfig::builder();
         for file in CONFIG_FILES {
             builder = builder.add_source(File::from(path.join(format!("{file}.toml"))));
         }
 
         let mut config: Self = builder.build()?.try_deserialize()?;
-        config.apply_env_overrides();
+        if apply_env {
+            config.apply_env_overrides();
+        }
+
+        // 1. Validate fields using validator crate
+        config
+            .validate()
+            .map_err(|e| ConfigError::Message(format!("Configuration validation failed:\n{e}")))?;
+
+        // 2. Validate custom cross-field rules
+        config.validate_custom_rules()?;
+
         Ok(config)
+    }
+
+    fn validate_custom_rules(&self) -> Result<(), ConfigError> {
+        // 1. Database driver checking
+        let conn = self.database.connection.as_str();
+        match conn {
+            "sqlite" => {
+                if self.database.url.is_empty() && self.database.sqlite.database.trim().is_empty() {
+                    return Err(ConfigError::Message(
+                        "SQLite database file cannot be empty when connection is 'sqlite'".into(),
+                    ));
+                }
+            },
+            "pgsql" | "postgres" | "postgresql" => {
+                if self.database.url.is_empty() {
+                    if self.database.pgsql.host.trim().is_empty() {
+                        return Err(ConfigError::Message(
+                            "Postgres host cannot be empty when connection is 'pgsql'".into(),
+                        ));
+                    }
+                    if self.database.pgsql.database.trim().is_empty() {
+                        return Err(ConfigError::Message(
+                            "Postgres database cannot be empty when connection is 'pgsql'".into(),
+                        ));
+                    }
+                }
+            },
+            _ => {
+                return Err(ConfigError::Message(format!(
+                    "Unsupported database connection driver: '{conn}'"
+                )));
+            },
+        }
+
+        // 2. Production environment checks
+        if self.app.env == "production" {
+            if self.app.debug {
+                return Err(ConfigError::Message(
+                    "APP_DEBUG must be false when APP_ENV is 'production'".into(),
+                ));
+            }
+            let jwt_sec = self.jwt_secret();
+            if jwt_sec.len() < 32 {
+                return Err(ConfigError::Message(
+                    format!("JWT/APP secret key must be at least 32 characters in production, but is only {} characters long", jwt_sec.len())
+                ));
+            }
+        }
+
+        Ok(())
     }
 
     #[must_use]
@@ -157,8 +233,11 @@ pub fn config() -> &'static Config {
 }
 
 // Env helper functions
-pub(crate) fn apply_string(target: &mut String, keys: &[&str]) {
-    if let Some(value) = env_value(keys) {
+pub(crate) fn apply_env<T>(target: &mut T, keys: &[&str])
+where
+    T: std::str::FromStr,
+{
+    if let Some(value) = env_value(keys).and_then(|value| value.parse::<T>().ok()) {
         *target = value;
     }
 }
@@ -169,15 +248,17 @@ pub(crate) fn apply_bool(target: &mut bool, keys: &[&str]) {
     }
 }
 
-pub(crate) fn apply_u16(target: &mut u16, keys: &[&str]) {
-    if let Some(value) = env_value(keys).and_then(|value| value.parse::<u16>().ok()) {
-        *target = value;
-    }
-}
-
-pub(crate) fn apply_u32(target: &mut u32, keys: &[&str]) {
-    if let Some(value) = env_value(keys).and_then(|value| value.parse::<u32>().ok()) {
-        *target = value;
+pub(crate) fn apply_option<T>(target: &mut Option<T>, keys: &[&str])
+where
+    T: std::str::FromStr,
+{
+    if let Some(value) = env_value(keys) {
+        let trimmed = value.trim();
+        if trimmed.eq_ignore_ascii_case("null") {
+            *target = None;
+        } else if let Ok(parsed) = trimmed.parse::<T>() {
+            *target = Some(parsed);
+        }
     }
 }
 
@@ -213,7 +294,8 @@ mod tests {
 
     #[test]
     fn loads_default_config_files() {
-        let config = Config::load_from_dir(Path::new("app/configs")).expect("config loads");
+        let config =
+            Config::load_from_dir_options(Path::new("app/configs"), false).expect("config loads");
 
         assert_eq!(config.server_host(), "127.0.0.1");
         assert_eq!(config.server_port(), 8000);
@@ -225,7 +307,8 @@ mod tests {
 
     #[test]
     fn builds_pgsql_url_without_password() {
-        let mut config = Config::load_from_dir(Path::new("app/configs")).expect("config loads");
+        let mut config =
+            Config::load_from_dir_options(Path::new("app/configs"), false).expect("config loads");
         config.database.connection = "pgsql".to_string();
         config.database.pgsql.database = "laxum".to_string();
 
@@ -237,7 +320,7 @@ mod tests {
         let temp_dir = temp_config_dir();
         copy_config_files(&temp_dir);
 
-        let config = Config::load_from_dir(&temp_dir).expect("config loads");
+        let config = Config::load_from_dir_options(&temp_dir, false).expect("config loads");
 
         assert_eq!(config.cache.default, "array");
         assert_eq!(config.queue.default, "sync");
@@ -262,5 +345,139 @@ mod tests {
             let destination = target.join(format!("{file}.toml"));
             fs::copy(source, destination).expect("config file copied");
         }
+    }
+
+    #[test]
+    fn invalid_server_port_fails_validation() {
+        let temp_dir = temp_config_dir();
+        copy_config_files(&temp_dir);
+
+        // Modify port to 0 (out of 1..=65535)
+        let app_toml_path = temp_dir.join("app.toml");
+        let app_toml_content = fs::read_to_string(&app_toml_path).unwrap();
+        let app_toml_content = app_toml_content.replace("port = 8000", "port = 0");
+        fs::write(&app_toml_path, app_toml_content).unwrap();
+
+        let result = Config::load_from_dir_options(&temp_dir, false);
+        assert!(result.is_err());
+        let err_msg = result.unwrap_err().to_string();
+        assert!(err_msg.contains("Configuration validation failed"));
+        assert!(err_msg.contains("port"));
+
+        fs::remove_dir_all(temp_dir).unwrap();
+    }
+
+    #[test]
+    fn invalid_url_fails_validation() {
+        let temp_dir = temp_config_dir();
+        copy_config_files(&temp_dir);
+
+        // Modify url to an invalid URL format
+        let app_toml_path = temp_dir.join("app.toml");
+        let app_toml_content = fs::read_to_string(&app_toml_path).unwrap();
+        let app_toml_content =
+            app_toml_content.replace("url = \"http://localhost:8000\"", "url = \"invalid-url\"");
+        fs::write(&app_toml_path, app_toml_content).unwrap();
+
+        let result = Config::load_from_dir_options(&temp_dir, false);
+        assert!(result.is_err());
+        let err_msg = result.unwrap_err().to_string();
+        assert!(err_msg.contains("Configuration validation failed"));
+        assert!(err_msg.contains("url"));
+
+        fs::remove_dir_all(temp_dir).unwrap();
+    }
+
+    #[test]
+    fn pgsql_missing_host_fails_custom_validation() {
+        let temp_dir = temp_config_dir();
+        copy_config_files(&temp_dir);
+
+        // Change connection to pgsql, host to empty
+        let db_toml_path = temp_dir.join("database.toml");
+        let db_toml_content = fs::read_to_string(&db_toml_path).unwrap();
+        let db_toml_content = db_toml_content
+            .replace("connection = \"sqlite\"", "connection = \"pgsql\"")
+            .replace("[database.pgsql]", "[database.pgsql]\nhost = \"\"");
+        fs::write(&db_toml_path, db_toml_content).unwrap();
+
+        let result = Config::load_from_dir_options(&temp_dir, false);
+        assert!(result.is_err());
+        let err_msg = result.unwrap_err().to_string();
+        assert!(err_msg.contains("Postgres host cannot be empty when connection is 'pgsql'"));
+
+        fs::remove_dir_all(temp_dir).unwrap();
+    }
+
+    #[test]
+    fn production_mode_checks() {
+        let temp_dir = temp_config_dir();
+        copy_config_files(&temp_dir);
+
+        // In production env, debug cannot be true
+        let app_toml_path = temp_dir.join("app.toml");
+        let app_toml_content = fs::read_to_string(&app_toml_path).unwrap();
+        let app_toml_content = app_toml_content.replace("env = \"local\"", "env = \"production\"");
+        fs::write(&app_toml_path, app_toml_content).unwrap();
+
+        let result = Config::load_from_dir_options(&temp_dir, false);
+        assert!(result.is_err());
+        let err_msg = result.unwrap_err().to_string();
+        assert!(err_msg.contains("APP_DEBUG must be false when APP_ENV is 'production'"));
+
+        // In production env, debug false but key too short
+        let app_toml_content = fs::read_to_string(&app_toml_path).unwrap();
+        let app_toml_content = app_toml_content.replace("debug = true", "debug = false");
+        fs::write(&app_toml_path, app_toml_content).unwrap();
+
+        let result = Config::load_from_dir_options(&temp_dir, false);
+        assert!(result.is_err());
+        let err_msg = result.unwrap_err().to_string();
+        assert!(err_msg.contains("JWT/APP secret key must be at least 32 characters in production"));
+
+        fs::remove_dir_all(temp_dir).unwrap();
+    }
+
+    #[test]
+    fn invalid_mail_from_address_fails_validation() {
+        let temp_dir = temp_config_dir();
+        copy_config_files(&temp_dir);
+
+        let mail_toml_path = temp_dir.join("mail.toml");
+        let mail_toml_content = fs::read_to_string(&mail_toml_path).unwrap();
+        let mail_toml_content = mail_toml_content.replace(
+            "from_address = \"noreply@example.com\"",
+            "from_address = \"invalid-email\"",
+        );
+        fs::write(&mail_toml_path, mail_toml_content).unwrap();
+
+        let result = Config::load_from_dir_options(&temp_dir, false);
+        assert!(result.is_err());
+        let err_msg = result.unwrap_err().to_string();
+        assert!(err_msg.contains("Configuration validation failed"));
+        assert!(err_msg.contains("from_address"));
+
+        fs::remove_dir_all(temp_dir).unwrap();
+    }
+
+    #[test]
+    fn test_env_overrides() {
+        let temp_dir = temp_config_dir();
+        copy_config_files(&temp_dir);
+
+        // We temporarily set some environment variables
+        env::set_var("APP_NAME", "override-app-name");
+        env::set_var("APP_PORT", "9999");
+
+        let config = Config::load_from_dir_options(&temp_dir, true).expect("config loads");
+
+        assert_eq!(config.app.name, "override-app-name");
+        assert_eq!(config.app.server.port, 9999);
+
+        // Clean up environment variables
+        env::remove_var("APP_NAME");
+        env::remove_var("APP_PORT");
+
+        fs::remove_dir_all(temp_dir).unwrap();
     }
 }

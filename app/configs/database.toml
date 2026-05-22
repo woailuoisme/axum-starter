@@ -4,9 +4,22 @@ connection = "sqlite"
 [database.sqlite]
 url = "sqlite://db.sqlite"   # 对应环境变量：DB_SQLITE_URL
 
+[database.sqlite.pool]
+max_size = 10
+wait_timeout = 30 # seconds
+create_timeout = 30 # seconds
+recycle_timeout = 30 # seconds
+
 [database.pgsql]
 url = "postgres://postgres:@127.0.0.1:5432/postgres"   # 对应环境变量：DB_PGSQL_URL
+
+[database.pgsql.pool]
+max_size = 20
+wait_timeout = 30 # seconds
+create_timeout = 30 # seconds
+recycle_timeout = 30 # seconds
 
 [database.redis]
 default = "redis://127.0.0.1:6379/0"   # 默认连接（通用场景）
 cache   = "redis://127.0.0.1:6379/1"   # 缓存专用（与默认隔离，避免 FLUSHDB 影响业务数据）
+

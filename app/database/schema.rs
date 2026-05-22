@@ -2,7 +2,7 @@
 
 diesel::table! {
     use diesel::sql_types::*;
-    use crate::core::database::types::MyUuid;
+    use crate::database::types::MyUuid;
 
     posts (id) {
         id -> MyUuid,
@@ -14,7 +14,7 @@ diesel::table! {
 
 diesel::table! {
     use diesel::sql_types::*;
-    use crate::core::database::types::MyUuid;
+    use crate::database::types::MyUuid;
 
     users (id) {
         id -> MyUuid,

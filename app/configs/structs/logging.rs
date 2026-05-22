@@ -1,36 +1,42 @@
+use crate::configs::apply_env;
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct LoggingConfig {
     pub default: String,
     pub level: String,
+    #[validate(nested)]
     pub channels: LoggingChannelsConfig,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct LoggingChannelsConfig {
+    #[validate(nested)]
     pub stack: StackLogChannelConfig,
+    #[validate(nested)]
     pub stderr: LogChannelConfig,
+    #[validate(nested)]
     pub daily: DailyLogChannelConfig,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct StackLogChannelConfig {
     pub driver: String,
     pub channels: Vec<String>,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[derive(Clone, Debug, Deserialize, Serialize, Default, Validate)]
 #[serde(default)]
 pub struct LogChannelConfig {
     pub driver: String,
 }
 
 /// Laravel 风格的 daily 日志 channel 配置
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, Validate)]
 #[serde(default)]
 pub struct DailyLogChannelConfig {
     pub driver: String,
@@ -58,6 +64,6 @@ impl Default for DailyLogChannelConfig {
 
 impl LoggingConfig {
     pub fn apply_env_overrides(&mut self) {
-        super::super::apply_string(&mut self.level, &["LOG_LEVEL", "RUST_LOG"]);
+        apply_env(&mut self.level, &["LOG_LEVEL", "RUST_LOG"]);
     }
 }
