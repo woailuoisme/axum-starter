@@ -21,6 +21,11 @@ on:
         type: string
         default: 'auxm'
 
+# Avoid concurrent builds on the same branch or tag by canceling in-progress runs when new triggers arrive.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
